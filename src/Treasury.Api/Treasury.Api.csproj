@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="17.0.0" />
+    <PackageReference Include="ErrorOr" Version="2.1.1" />
+    <PackageReference Include="MediatR" Version="14.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Treasury.Application\Treasury.Application.csproj" />
+    <ProjectReference Include="..\Treasury.Infrastructure\Treasury.Infrastructure.csproj" />
+    <ProjectReference Include="..\Treasury.Contracts\Treasury.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

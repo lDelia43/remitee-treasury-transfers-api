@@ -1,0 +1,44 @@
+using AutoMapper;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using Treasury.Api.Errors;
+using Treasury.Application.Transfers.Commands.CreateTransfer;
+using Treasury.Contracts.Transfers.CreateTransfer;
+
+namespace Treasury.Api.Controllers;
+
+[ApiController]
+[Route("transfers")]
+public class TransferController : ControllerBase
+{
+    private readonly ISender _mediator;
+    private readonly IMapper _mapper;
+
+    public TransferController(ISender mediator, IMapper mapper)
+    {
+        _mediator = mediator;
+        _mapper = mapper;
+    }
+
+    // TODO: declare the error status codes once the error mapping is defined.
+    [HttpPost]
+    [ProducesResponseType<CreateTransferResponse>(StatusCodes.Status201Created)]
+    public async Task<IActionResult> CreateTransfer(
+        [FromBody] CreateTransferRequest request,
+        CancellationToken cancellationToken)
+    {
+        var command = new CreateTransferCommand(
+            request.OperationId,
+            request.SourceAccountId,
+            request.TargetAccountId,
+            request.Amount,
+            request.Currency,
+            request.Fx);
+
+        var result = await _mediator.Send(command, cancellationToken);
+
+        return result.Match(
+            r => StatusCode(StatusCodes.Status201Created, _mapper.Map<CreateTransferResponse>(r.Transaction)),
+            errors => throw new DomainException(errors));
+    }
+}
