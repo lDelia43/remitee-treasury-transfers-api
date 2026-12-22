@@ -1,0 +1,52 @@
+# Architecture
+
+Clean Architecture in five projects. Dependencies point to the domain, so the rules about money know nothing about HTTP or storage. [ADR 0001](decisions/0001-clean-architecture-and-cqrs.md) explains why.
+
+```
+Treasury.Api            ──►  Application, Infrastructure, Contracts
+Treasury.Infrastructure ──►  Application
+Treasury.Application    ──►  Domain
+Treasury.Contracts      ──►  (no other project)
+Treasury.Domain         ──►  (no other project)
+```
+
+| Project | Responsibility |
+|---|---|
+| `src/Treasury.Domain` | Accounts, money and ledger transactions, with their rules |
+| `src/Treasury.Application` | The use case, its validation, and the interfaces it needs from storage |
+| `src/Treasury.Infrastructure` | Storage in memory: repositories, unit of work and seed accounts |
+| `src/Treasury.Contracts` | The request and the responses of the API |
+| `src/Treasury.Api` | Controller, error handling, API reference and startup |
+| `tests/Treasury.Tests` | Every test, in folders that mirror `src/` |
+
+## What happens during a request
+
+1. `TransferController` turns the request into a `CreateTransferCommand` and sends it through MediatR. It decides nothing.
+2. `ValidateBehavior` runs before the handler and checks what can be known from the request alone.
+3. `CreateTransferCommandHandler` coordinates the operation inside one unit of work. It looks up the `operationId`, loads both accounts, asks them to debit and credit, and records the transaction.
+4. `Account` and `Money` apply the business rules.
+5. The unit of work applies every change at once, or drops them all.
+6. The handler returns the transaction or the error, as an `ErrorOr`, and the API turns it into a status and a body.
+
+## Where a rule goes
+
+| What the rule needs | Where it goes | Example |
+|---|---|---|
+| Only the request | `CreateTransferCommandValidator` | The two accounts are different |
+| Data that has to be loaded | `CreateTransferCommandHandler` | The account exists |
+| To protect a balance or an amount | `Treasury.Domain` | There are enough funds |
+| HTTP | `Treasury.Api` | The status of each error |
+
+## Running it
+
+The API is a single process without a database. It runs with the .NET SDK, or in a container with `docker compose up --build`.
+
+Balances and transactions live in memory, so a restart brings back the seed accounts.
+
+## Tests
+
+| Level | What it covers | How |
+|---|---|---|
+| Domain | Each rule and its limits | Plain objects, without mocks |
+| Application | The steps of the handler and the validator | Repositories mocked with Moq |
+| Endpoint | The whole path: JSON, statuses, atomicity and simultaneous requests | The real API in memory, with `WebApplicationFactory` |
