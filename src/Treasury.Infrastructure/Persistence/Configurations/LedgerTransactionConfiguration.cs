@@ -13,7 +13,6 @@ public class LedgerTransactionConfiguration : IEntityTypeConfiguration<LedgerTra
 
         builder.HasKey(transaction => transaction.Id);
 
-        // Whatever the code does, the database never accepts the same operationId twice.
         builder.HasIndex(transaction => transaction.OperationId)
             .IsUnique();
 
@@ -30,7 +29,6 @@ public class LedgerTransactionConfiguration : IEntityTypeConfiguration<LedgerTra
         builder.ComplexProperty(transaction => transaction.AmountDebited, MoneyMapping.Configure);
         builder.ComplexProperty(transaction => transaction.AmountCredited, MoneyMapping.Configure);
 
-        // EF only maps by itself the properties that can be written, and these cannot.
         builder.Property(transaction => transaction.OperationId);
         builder.Property(transaction => transaction.Fx);
         builder.Property(transaction => transaction.CreatedAt);

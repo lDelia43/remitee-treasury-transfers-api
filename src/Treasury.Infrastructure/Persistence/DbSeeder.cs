@@ -6,7 +6,6 @@ using Treasury.Domain.ValueObjects;
 
 namespace Treasury.Infrastructure.Persistence;
 
-/// <summary>Creates the tables and, only the first time, the seed accounts.</summary>
 public static class DbSeeder
 {
     public static async Task SeedAsync(IServiceProvider services)

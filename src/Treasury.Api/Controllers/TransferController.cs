@@ -21,9 +21,8 @@ public class TransferController : ControllerBase
         _mapper = mapper;
     }
 
-    // TODO: declare the error status codes once the error mapping is defined.
-    /// <summary>Transfer funds between two internal accounts</summary>
     [HttpPost]
+    [EndpointSummary("Transfer funds between two internal accounts")]
     [ProducesResponseType<CreateTransferResponse>(StatusCodes.Status201Created)]
     public async Task<IActionResult> CreateTransfer(
         [FromBody] CreateTransferRequest request,

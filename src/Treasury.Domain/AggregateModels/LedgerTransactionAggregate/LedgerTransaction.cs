@@ -4,10 +4,8 @@ using Treasury.Domain.ValueObjects;
 
 namespace Treasury.Domain.AggregateModels.LedgerTransactionAggregate;
 
-/// <summary>Immutable, auditable record of a transfer.</summary>
 public sealed class LedgerTransaction : AggregateRoot<string>
 {
-    /// <summary>Idempotency key provided by the client.</summary>
     public Guid OperationId { get; }
     public string SourceAccountId { get; } = null!;
     public string TargetAccountId { get; } = null!;

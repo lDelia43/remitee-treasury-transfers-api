@@ -19,7 +19,6 @@ public class StartupTests
     [Fact]
     public void Api_Should_ResolveTheTransferHandler_WhenItStarts()
     {
-        // In Development the container also checks every registration when it is built.
         using var api = new TreasuryApi(_server);
         using var scope = api.Services.CreateScope();
 

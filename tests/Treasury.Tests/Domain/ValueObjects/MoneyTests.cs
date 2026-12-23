@@ -8,8 +8,8 @@ public class MoneyTests
     public static TheoryData<decimal, string> ValidAmounts => new()
     {
         { 100.00m, "USD" },
-        { 0m, "CLP" },       // An empty account.
-        { 100.00m, "CLP" },  // Its decimals are zeros, so the amount is whole.
+        { 0m, "CLP" },
+        { 100.00m, "CLP" },
     };
 
     public static TheoryData<decimal, string> InvalidAmounts => new()
@@ -19,24 +19,22 @@ public class MoneyTests
         { -0.01m, "USD" },
     };
 
-    // Each comment is the result before truncating.
     public static TheoryData<decimal, string, decimal, string, decimal> Conversions => new()
     {
         { 100.00m, "USD", 1000m, "ARS", 100000.00m },
-        { 1.15m, "USD", 100m, "CLP", 115m },       // 115, but 114.99999999999999 with double.
-        { 10.55m, "USD", 950.5m, "CLP", 10027m },  // 10027.775
-        { 999.99m, "ARS", 0.001m, "USD", 0.99m },  // 0.99999
-        { 0.01m, "USD", 50m, "CLP", 0m },          // 0.5. Rejecting it is up to the transfer.
+        { 1.15m, "USD", 100m, "CLP", 115m },  // 114.99999999999999 with double.
+        { 10.55m, "USD", 950.5m, "CLP", 10027m },
+        { 999.99m, "ARS", 0.001m, "USD", 0.99m },
+        { 0.01m, "USD", 50m, "CLP", 0m },
     };
 
     public static TheoryData<decimal> InvalidFx => new()
     {
         0m,
         -1m,
-        decimal.MaxValue,  // The converted amount does not fit in a decimal.
+        decimal.MaxValue,
     };
 
-    // What is taken from 100.00 USD, and what is left.
     public static TheoryData<decimal, decimal> Subtractions => new()
     {
         { 30.25m, 69.75m },

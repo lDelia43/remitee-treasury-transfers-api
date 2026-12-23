@@ -9,7 +9,6 @@ using Treasury.Infrastructure.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 {
-    // Strict: an amount has to be a JSON number, not a text such as "100.00".
     builder.Services.AddControllers()
         .AddJsonOptions(options => options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict);
     builder.Services.AddApiReference();

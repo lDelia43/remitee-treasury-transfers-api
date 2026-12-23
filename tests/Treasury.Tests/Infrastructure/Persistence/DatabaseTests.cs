@@ -6,7 +6,6 @@ using Treasury.Infrastructure.Persistence;
 
 namespace Treasury.Tests.Infrastructure.Persistence;
 
-/// <summary>Gives each test a new database, with the seed accounts in it.</summary>
 [Collection(PostgresServer.COLLECTION)]
 public abstract class DatabaseTests : IAsyncLifetime
 {
@@ -41,7 +40,6 @@ public abstract class DatabaseTests : IAsyncLifetime
     }
 }
 
-/// <summary>What the container gives to one request. Two requests share the database and nothing else.</summary>
 public sealed record RequestServices(
     IUnitOfWork UnitOfWork,
     IAccountRepository Accounts,
