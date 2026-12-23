@@ -120,7 +120,7 @@ curl -X POST http://localhost:8080/transfers -H "Content-Type: application/json"
 
 ```bash
 curl -X POST http://localhost:8080/transfers -H "Content-Type: application/json" -d '{
-  "operationId": "a3f1c9d2-5b7e-4c1a-9f0d-2e8b6a4c7d10",
+  "operationId": "5a16bd9a-29bf-44e9-83fa-fdfd4f31aaca",
   "sourceAccountId": "ACC-USD-1",
   "targetAccountId": "ACC-CLP-1",
   "amount": 10.55,
@@ -134,7 +134,7 @@ curl -X POST http://localhost:8080/transfers -H "Content-Type: application/json"
 ```json
 {
   "id": "tx-5b406056-78cf-41ff-b42e-be2c4f831495",
-  "operationId": "a3f1c9d2-5b7e-4c1a-9f0d-2e8b6a4c7d10",
+  "operationId": "5a16bd9a-29bf-44e9-83fa-fdfd4f31aaca",
   "status": "COMPLETED",
   "sourceAccountId": "ACC-USD-1",
   "targetAccountId": "ACC-CLP-1",
