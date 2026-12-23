@@ -39,7 +39,7 @@ Treasury.Domain         ──►  (no other project)
 
 ## Running it
 
-`docker compose up --build` starts the API and its PostgreSQL database. When the API starts, it applies the migrations and creates the seed accounts if there are none.
+`compose/docker-compose.yml` starts the API and its PostgreSQL database. It reads the password and the connection string from `compose/.env`, which is not in the repository. When the API starts, it applies the migrations and creates the seed accounts if there are none.
 
 The data is in a Docker volume, so a restart keeps it.
 

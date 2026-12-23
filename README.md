@@ -37,32 +37,38 @@ Treasury.Domain         ──►  (no other project)                     (busin
 
 ## Running the API
 
-There is nothing to configure. The first time, the API creates its tables and the seed accounts in PostgreSQL, which runs in Docker.
+First, create the file with the local settings:
+
+```bash
+cp compose/.env.example compose/.env
+```
+
+Its values work as they are. The first time, the API creates its tables and the seed accounts in PostgreSQL, which runs in Docker.
 
 ### Option A: Docker Compose (recommended)
 
 ```bash
-docker compose up --build
+docker compose -f compose/docker-compose.yml up --build
 ```
 
 - API: `http://localhost:8080`
 - API reference: `http://localhost:8080/scalar`
 - Health: `http://localhost:8080/health`
 
-`docker compose down` stops it and keeps the balances. Add `--volumes` to erase them and go back to the seed accounts.
+`docker compose -f compose/docker-compose.yml down` stops it and keeps the balances. Add `--volumes` to erase them and go back to the seed accounts.
 
-Set `API_PORT` if port 8080 is taken, and `DB_PORT` if 5433, the one of the database, is.
+If port 8080 is taken, change `API_PORT` in `compose/.env`. If 5433, the one of the database, is taken, change `DB_PORT`.
 
 ### Option B: .NET SDK
 
 ```bash
 # Only the database
-docker compose up --detach --wait db
+docker compose -f compose/docker-compose.yml up --detach --wait db
 
 dotnet run --project src/Treasury.Api
 ```
 
-With another `DB_PORT`, the API also needs its connection string in `ConnectionStrings__Default`.
+With another password or `DB_PORT`, change the connection string in `src/Treasury.Api/appsettings.Development.json` too.
 
 - API: `http://localhost:5001`
 - API reference: `http://localhost:5001/scalar`
