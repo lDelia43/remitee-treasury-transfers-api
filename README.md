@@ -45,6 +45,7 @@ docker compose up --build
 
 - API: `http://localhost:8080`
 - API reference: `http://localhost:8080/scalar`
+- Health: `http://localhost:8080/health`
 
 `docker compose down` stops it and keeps the balances. Add `--volumes` to erase them and go back to the seed accounts.
 
