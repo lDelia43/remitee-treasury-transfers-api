@@ -24,6 +24,9 @@ public sealed class Money : ValueObject
         return new Money(amount, currency);
     }
 
+    public static ErrorOr<Money> Create(decimal amount, string currencyCode) =>
+        Currency.FromCode(currencyCode).Then(currency => Create(amount, currency));
+
     public ErrorOr<Money> ConvertTo(Currency target, decimal fx)
     {
         if (fx <= 0)

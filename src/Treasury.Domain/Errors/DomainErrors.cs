@@ -16,6 +16,12 @@ public static class DomainErrors
     public static readonly Error INVALID_FX = Error.Validation(
         "INVALID_FX", "The fx must be greater than zero, and not too large to convert the amount.");
 
+    public static readonly Error ACCOUNT_NOT_FOUND = Error.NotFound(
+        "ACCOUNT_NOT_FOUND", "One of the accounts does not exist.");
+
+    public static readonly Error OPERATION_ID_REUSED = Error.Conflict(
+        "OPERATION_ID_REUSED", "The operationId was already used for a transfer with different data.");
+
     public static readonly Error ACCOUNT_NOT_ACTIVE = Error.Failure(
         "ACCOUNT_NOT_ACTIVE", "One of the accounts is not active.");
 

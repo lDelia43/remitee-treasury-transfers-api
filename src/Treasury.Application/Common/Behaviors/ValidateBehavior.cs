@@ -25,6 +25,6 @@ public class ValidateBehavior<TRequest, TResponse>(IValidator<TRequest>? validat
         }
         return (dynamic)validationResult.Errors
             .ConvertAll(validationFailure => Error.Validation
-                (validationFailure.PropertyName, validationFailure.ErrorMessage));
+                (validationFailure.ErrorCode, validationFailure.ErrorMessage));
     }
 }

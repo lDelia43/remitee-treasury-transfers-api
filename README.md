@@ -11,8 +11,6 @@ Backend for the **Treasury Transfers** technical challenge (Remitee): a REST API
 
 Built with **.NET 10**, following **Clean Architecture**, **DDD** and **CQRS**.
 
-> **Status:** the business rules and the storage are ready, and the endpoint is next. Until [#9](https://github.com/lDelia43/remitee-treasury-transfers-api/issues/9) is done, `POST /transfers` answers 500.
-
 ## Architecture
 
 The solution is organized in layers, with dependencies always pointing toward the domain:
@@ -82,6 +80,7 @@ GitHub Actions builds the solution, runs every test and starts the Docker Compos
 - **Clean Architecture, DDD and CQRS**: the rules about money know nothing about HTTP or storage, so they can be tested on their own. [ADR 0001](docs/decisions/0001-clean-architecture-and-cqrs.md)
 - **`decimal` and a `Money` type**: no floating-point errors, and no way to mix two currencies by mistake. [ADR 0002](docs/decisions/0002-money-is-a-decimal-with-its-currency.md)
 - **PostgreSQL**: balances, transactions and keys survive a restart, and a transfer locks its two accounts so that nobody spends the same balance twice. The challenge asks for less, only memory. [ADR 0009](docs/decisions/0009-store-accounts-in-postgresql.md)
+- **Idempotency by `operationId`**: a repeated request returns the original transaction and moves nothing, even when the copies arrive at the same time. [ADR 0005](docs/decisions/0005-idempotency-by-operation-id.md)
 - **Scalar**: the API reference is generated from the code and can send requests. [ADR 0008](docs/decisions/0008-api-reference-with-scalar.md)
 
 The rest, with the alternatives that were discarded, are in [`docs/decisions/`](docs/README.md#decision-records).

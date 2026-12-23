@@ -37,4 +37,10 @@ public sealed class LedgerTransaction : AggregateRoot<string>
     }
 
     private LedgerTransaction() { }
+
+    public bool Matches(string sourceAccountId, string targetAccountId, Money amount, decimal? fx) =>
+        SourceAccountId == sourceAccountId
+        && TargetAccountId == targetAccountId
+        && AmountDebited.Equals(amount)
+        && Fx == fx;
 }

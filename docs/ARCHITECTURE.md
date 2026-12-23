@@ -23,7 +23,7 @@ Treasury.Domain         ──►  (no other project)
 
 1. `TransferController` turns the request into a `CreateTransferCommand` and sends it through MediatR. It decides nothing.
 2. `ValidateBehavior` runs before the handler and checks what can be known from the request alone.
-3. `CreateTransferCommandHandler` coordinates the operation inside one unit of work. It looks up the `operationId`, locks both accounts, hands them to `TransferService` and records the transaction.
+3. `CreateTransferCommandHandler` coordinates the operation inside one unit of work. It locks both accounts, looks up the `operationId`, hands the accounts to `TransferService` and records the transaction.
 4. `TransferService`, `Account` and `Money` apply the business rules.
 5. The unit of work commits every change at once, or rolls them all back.
 6. The handler returns the transaction or the error, as an `ErrorOr`. `GlobalExceptionHandler` gives each error its status and its body.
@@ -49,6 +49,5 @@ The data is in a Docker volume, so a restart keeps it.
 | Level | What it covers | How |
 |---|---|---|
 | Domain | Each rule and its limits | Plain objects, without mocks |
-| Application | The steps of the handler and the validator | Repositories mocked with Moq |
 | Storage | The seed accounts, all or nothing, and simultaneous operations | The real services of `AddInfrastructure`, over a PostgreSQL in Docker |
-| Endpoint | The whole path: JSON, statuses, atomicity and simultaneous requests | The real API with `WebApplicationFactory`, over the same PostgreSQL |
+| Endpoint | The whole path: JSON, validation, statuses, atomicity and simultaneous requests | The real API with `WebApplicationFactory`, over the same PostgreSQL |

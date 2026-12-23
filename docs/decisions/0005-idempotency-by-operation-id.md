@@ -18,7 +18,7 @@ The same protection has to hold against a client that sends the same request ove
 - **Same `operationId` and different data:** it is rejected with `409` and `OPERATION_ID_REUSED`. Returning the original transaction would make the client believe that the new transfer was made.
 - **A rejected transfer does not use up its `operationId`.** Nothing was recorded, so it can be sent again once the problem is solved.
 - The `operationId` is stored in the ledger transaction and looked up there. There is no separate list of keys that could disagree with the ledger.
-- The lookup and the movement happen inside the same unit of work ([ADR 0009](0009-store-accounts-in-postgresql.md)). If they were separate, two simultaneous requests could both find nothing, and both would move the money.
+- The lookup and the movement happen inside the same unit of work ([ADR 0009](0009-store-accounts-in-postgresql.md)). If they were separate, two simultaneous requests could both find nothing, and both would move the money. The accounts are locked before the lookup, so the copies of a request wait for the first one and then find its transaction.
 
 ## Alternatives considered
 

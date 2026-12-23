@@ -1,7 +1,5 @@
 # API
 
-This contract is agreed before the code. [#9](https://github.com/lDelia43/remitee-treasury-transfers-api/issues/9) delivers it.
-
 ## `POST /transfers`
 
 Moves funds from one internal account to another.
