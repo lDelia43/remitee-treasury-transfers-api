@@ -5,14 +5,24 @@ namespace Treasury.Infrastructure.Persistence.Repositories;
 
 public class AccountRepository : IAccountRepository
 {
-    private readonly InMemoryStore _store;
+    private readonly InMemoryUnitOfWork _unitOfWork;
 
-    public AccountRepository(InMemoryStore store)
+    public AccountRepository(InMemoryUnitOfWork unitOfWork)
     {
-        _store = store;
+        _unitOfWork = unitOfWork;
     }
 
-    public Task<Account?> GetById(string id) => throw new NotImplementedException();
+    public Task<Account?> GetById(string id)
+    {
+        var row = _unitOfWork.State.Accounts.GetValueOrDefault(id);
+        return Task.FromResult(row is null ? null : new Account(row.Id, row.Balance, row.Status));
+    }
 
-    public Task Update(Account account) => throw new NotImplementedException();
+    public Task Update(Account account)
+    {
+        var state = _unitOfWork.State;
+        var row = new AccountRow(account.Id, account.Balance, account.Status);
+        _unitOfWork.State = state with { Accounts = state.Accounts.SetItem(row.Id, row) };
+        return Task.CompletedTask;
+    }
 }

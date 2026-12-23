@@ -15,10 +15,12 @@ public static class DependencyInjection
 
     public static IServiceCollection AddPersistence(this IServiceCollection services)
     {
-        // Singleton: the store plays the role of the database and must outlive each request.
-        services.AddSingleton<InMemoryStore>();
+        // A single store for every request, created here so that the seed accounts are loaded at startup.
+        services.AddSingleton(new InMemoryStore());
 
-        services.AddScoped<IUnitOfWork, InMemoryUnitOfWork>();
+        // Within a request, the repositories write in the same unit of work that the handler runs.
+        services.AddScoped<InMemoryUnitOfWork>();
+        services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<InMemoryUnitOfWork>());
         services.AddScoped<IAccountRepository, AccountRepository>();
         services.AddScoped<ILedgerTransactionRepository, LedgerTransactionRepository>();
 
