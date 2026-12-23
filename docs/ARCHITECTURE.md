@@ -23,8 +23,8 @@ Treasury.Domain         ──►  (no other project)
 
 1. `TransferController` turns the request into a `CreateTransferCommand` and sends it through MediatR. It decides nothing.
 2. `ValidateBehavior` runs before the handler and checks what can be known from the request alone.
-3. `CreateTransferCommandHandler` coordinates the operation inside one unit of work. It looks up the `operationId`, loads both accounts, asks them to debit and credit, and records the transaction.
-4. `Account` and `Money` apply the business rules.
+3. `CreateTransferCommandHandler` coordinates the operation inside one unit of work. It looks up the `operationId`, loads both accounts, hands them to `TransferService` and saves the result.
+4. `TransferService`, `Account` and `Money` apply the business rules.
 5. The unit of work applies every change at once, or drops them all.
 6. The handler returns the transaction or the error, as an `ErrorOr`, and the API turns it into a status and a body.
 
@@ -34,7 +34,8 @@ Treasury.Domain         ──►  (no other project)
 |---|---|---|
 | Only the request | `CreateTransferCommandValidator` | The two accounts are different |
 | Data that has to be loaded | `CreateTransferCommandHandler` | The account exists |
-| To protect a balance or an amount | `Treasury.Domain` | There are enough funds |
+| Both accounts at the same time | `TransferService`, in `Treasury.Domain` | Both are active |
+| To protect a balance or an amount | `Account` or `Money`, in `Treasury.Domain` | There are enough funds |
 | HTTP | `Treasury.Api` | The status of each error |
 
 ## Running it
