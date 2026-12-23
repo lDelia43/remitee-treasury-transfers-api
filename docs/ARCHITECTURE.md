@@ -44,7 +44,7 @@ Treasury.Domain         ──►  (no other project)
 
 The data is in a Docker volume, so a restart keeps it.
 
-The public version runs on Railway, with the same `Dockerfile` and its own PostgreSQL. Its settings are environment variables there:
+The public version runs on Railway, with the same `Dockerfile` and its own PostgreSQL. Each merge to `main` is deployed when its checks pass. Its settings are environment variables there:
 
 | Variable | Value |
 |---|---|

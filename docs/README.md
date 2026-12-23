@@ -26,6 +26,18 @@ Each one explains a choice, what was discarded and what it costs.
 | [0008](decisions/0008-api-reference-with-scalar.md) | Serve the API reference with Scalar | Accepted |
 | [0009](decisions/0009-store-accounts-in-postgresql.md) | PostgreSQL stores the accounts and the ledger | Accepted |
 
+## In a larger project
+
+These documents are written by hand because the project is small. In a larger one they would soon be out of date, so each fact would live in one place that is maintained anyway:
+
+| Document | What would replace it |
+|---|---|
+| `API.md` | The API reference, which is generated from the code |
+| `REQUIREMENTS.md` | The issues |
+| `decisions/` | The pull request that makes each decision |
+
+What the code cannot explain by itself, such as the architecture and the business rules, would stay.
+
 ## Rules for these documents
 
 - They describe the agreed design. What is already built is tracked in the issues.

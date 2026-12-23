@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using Treasury.Api.OpenApi;
 
 namespace Treasury.Tests.Api;
 
@@ -38,6 +39,16 @@ public class ApiReferenceTests
         var response = await api.CreateClient().GetAsync(url, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Document_Should_ExplainTheApiAndTheTransfer()
+    {
+        var document = await GetDocument();
+        var transfer = document.GetProperty("paths").GetProperty("/transfers").GetProperty("post");
+
+        Assert.Equal(ApiDescriptions.INTRODUCTION, document.GetProperty("info").GetProperty("description").GetString());
+        Assert.Equal(ApiDescriptions.CREATE_TRANSFER, transfer.GetProperty("description").GetString());
     }
 
     [Fact]

@@ -2,6 +2,7 @@ using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Treasury.Api.Errors;
+using Treasury.Api.OpenApi;
 using Treasury.Application.Transfers.Commands.CreateTransfer;
 using Treasury.Contracts.Common;
 using Treasury.Contracts.Transfers.CreateTransfer;
@@ -24,6 +25,7 @@ public class TransferController : ControllerBase
 
     [HttpPost]
     [EndpointSummary("Transfer funds between two internal accounts")]
+    [EndpointDescription(ApiDescriptions.CREATE_TRANSFER)]
     [ProducesResponseType<CreateTransferResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]

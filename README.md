@@ -204,4 +204,4 @@ The code, the tests and the documents were written with Claude Code. I chose the
 
 ## Documentation
 
-What the service does, how it is built and why is in [`docs/`](docs/README.md).
+What the service does, how it is built and why is in [`docs/`](docs/README.md). It is written by hand because the project is small. [In a larger one](docs/README.md#in-a-larger-project), most of it would come from the code, the issues and the pull requests.
