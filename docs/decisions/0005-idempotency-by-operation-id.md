@@ -18,7 +18,7 @@ The same protection has to hold against a client that sends the same request ove
 - **Same `operationId` and different data:** it is rejected with `409` and `OPERATION_ID_REUSED`. Returning the original transaction would make the client believe that the new transfer was made.
 - **A rejected transfer does not use up its `operationId`.** Nothing was recorded, so it can be sent again once the problem is solved.
 - The `operationId` is stored in the ledger transaction and looked up there. There is no separate list of keys that could disagree with the ledger.
-- The lookup and the movement happen inside the same unit of work ([ADR 0006](0006-atomic-transfers-in-memory.md)). If they were separate, two simultaneous requests could both find nothing, and both would move the money.
+- The lookup and the movement happen inside the same unit of work ([ADR 0009](0009-store-accounts-in-postgresql.md)). If they were separate, two simultaneous requests could both find nothing, and both would move the money.
 
 ## Alternatives considered
 
@@ -32,9 +32,9 @@ The same protection has to hold against a client that sends the same request ove
 
 - Retrying is always safe, also when the retries arrive at the same time.
 - Spamming a request gains nothing: every copy gets the same transaction back.
+- The keys survive a restart, and a unique index makes the database enforce the same rule.
 
 ### Costs
 
 - The response does not say whether it was a first attempt or a repetition.
 - Repeated requests are answered, not blocked. Limiting how many requests a client can send is a different protection, and it is not part of this service.
-- The keys live in memory, so a restart forgets them together with the balances. With a database, a unique index on `operationId` would enforce the same rule.

@@ -1,6 +1,6 @@
 # ADR 0006: One lock and staged changes make a transfer atomic
 
-Status: Accepted
+Status: Superseded by [ADR 0009](0009-store-accounts-in-postgresql.md)
 
 Date: 2026-12-22
 
