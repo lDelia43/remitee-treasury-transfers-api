@@ -28,13 +28,11 @@ public sealed class Account : AggregateRoot<string>
     private ErrorOr<Success> ChangeBalance(ErrorOr<Money> newBalance)
     {
         if (!IsActive)
-        {
             return DomainErrors.ACCOUNT_NOT_ACTIVE;
-        }
+
         if (newBalance.IsError)
-        {
             return newBalance.Errors;
-        }
+
         Balance = newBalance.Value;
         return Result.Success;
     }
