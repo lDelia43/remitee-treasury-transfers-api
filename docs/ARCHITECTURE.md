@@ -44,6 +44,15 @@ Treasury.Domain         ──►  (no other project)
 
 The data is in a Docker volume, so a restart keeps it.
 
+The public version runs on Railway, with the same `Dockerfile` and its own PostgreSQL. Its settings are environment variables there:
+
+| Variable | Value |
+|---|---|
+| `ConnectionStrings__Default` | The database of Railway |
+| `ASPNETCORE_ENVIRONMENT` | `Development`, so that the API reference is served |
+| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true`, so that the API reference sends its requests with `https` |
+| `PORT` | `8080` |
+
 ## Tests
 
 | Level | What it covers | How |
