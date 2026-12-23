@@ -1,4 +1,4 @@
-namespace Treasury.Api.OpenApi;
+namespace Treasury.Api.Configuration;
 
 public static class ApiDescriptions
 {

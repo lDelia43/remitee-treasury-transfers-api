@@ -1,7 +1,6 @@
 using ErrorOr;
 using Microsoft.EntityFrameworkCore;
 using Treasury.Domain.AggregateModels.LedgerTransactionAggregate;
-using Treasury.Domain.Services;
 using static Treasury.Tests.Domain.DomainData;
 
 namespace Treasury.Tests.Infrastructure.Persistence;
@@ -140,12 +139,15 @@ public class UnitOfWorkTests : DatabaseTests
     {
         var (source, target) = await request.Accounts.GetForTransfer(sourceId, targetId);
         await (beforeWriting ?? Task.CompletedTask);
-        var record = TransferService.Execute(
-            operationId ?? Guid.NewGuid(), source!, target!, MoneyOf(AMOUNT, "USD"), null, DateTime.UtcNow);
-        if (!record.IsError)
-        {
-            await request.Transactions.Add(record.Value);
-        }
+        var amount = MoneyOf(AMOUNT, "USD");
+        var debit = source!.Debit(amount);
+        if (debit.IsError)
+            return debit.Errors;
+
+        target!.Credit(amount);
+        var record = new LedgerTransaction(
+            $"tx-{Guid.NewGuid()}", operationId ?? Guid.NewGuid(), sourceId, targetId, amount, amount, null, DateTime.UtcNow);
+        await request.Transactions.Add(record);
         return record;
     }
 

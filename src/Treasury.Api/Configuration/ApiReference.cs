@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 using Scalar.AspNetCore;
 
-namespace Treasury.Api.OpenApi;
+namespace Treasury.Api.Configuration;
 
 public static class ApiReference
 {

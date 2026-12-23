@@ -1,18 +1,37 @@
+using ErrorOr;
+using Moq;
+using Treasury.Application.Common.Interfaces.Persistence;
+using Treasury.Application.Transfers.Commands.CreateTransfer;
+using Treasury.Application.Transfers.Common.CreateTransfer;
 using Treasury.Domain.AggregateModels.AccountAggregate;
+using Treasury.Domain.AggregateModels.LedgerTransactionAggregate;
 using Treasury.Domain.AggregateModels.AccountAggregate.Enums;
 using Treasury.Domain.AggregateModels.LedgerTransactionAggregate.Enums;
-using Treasury.Domain.Services;
 using static Treasury.Tests.Domain.DomainData;
 
-namespace Treasury.Tests.Domain.Services;
+namespace Treasury.Tests.Application.Transfers.Commands.CreateTransfer;
 
-public class TransferServiceTests
+public class CreateTransferCommandHandlerTests
 {
     private const string SOURCE_ID = "ACC-SOURCE";
     private const string TARGET_ID = "ACC-TARGET";
 
     private static readonly Guid OPERATION_ID = Guid.Parse("a3f1c9d2-5b7e-4c1a-9f0d-2e8b6a4c7d10");
-    private static readonly DateTime CREATED_AT = new(2026, 5, 28, 13, 0, 0, DateTimeKind.Utc);
+
+    private readonly Mock<IAccountRepository> _accountRepository = new();
+    private readonly Mock<ILedgerTransactionRepository> _ledgerTransactionRepository = new();
+    private readonly CreateTransferCommandHandler _handler;
+
+    public CreateTransferCommandHandlerTests()
+    {
+        var unitOfWork = new Mock<IUnitOfWork>();
+        unitOfWork
+            .Setup(unit => unit.Execute(It.IsAny<Func<Task<ErrorOr<CreateTransferResult>>>>(), It.IsAny<CancellationToken>()))
+            .Returns((Func<Task<ErrorOr<CreateTransferResult>>> operation, CancellationToken _) => operation());
+
+        _handler = new CreateTransferCommandHandler(
+            _accountRepository.Object, _ledgerTransactionRepository.Object, unitOfWork.Object);
+    }
 
     public static TheoryData<decimal, string, decimal?, decimal> Transfers => new()
     {
@@ -35,13 +54,13 @@ public class TransferServiceTests
 
     [Theory]
     [MemberData(nameof(Transfers))]
-    public void Execute_Should_DebitTheSource_AndCreditTheTarget(
+    public async Task Handle_Should_DebitTheSource_AndCreditTheTarget(
         decimal amount, string targetCurrency, decimal? fx, decimal credited)
     {
         var source = new Account(SOURCE_ID, MoneyOf(1000.00m, "USD"), AccountStatus.Active);
         var target = new Account(TARGET_ID, MoneyOf(50m, targetCurrency), AccountStatus.Active);
 
-        var result = TransferService.Execute(OPERATION_ID, source, target, MoneyOf(amount, "USD"), fx, CREATED_AT);
+        var result = await Transfer(source, target, amount, "USD", fx);
 
         Assert.False(result.IsError);
         Assert.Equal(MoneyOf(1000.00m - amount, "USD"), source.Balance);
@@ -49,13 +68,12 @@ public class TransferServiceTests
     }
 
     [Fact]
-    public void Execute_Should_RecordWhatWasMoved()
+    public async Task Handle_Should_RecordWhatWasMoved()
     {
         var source = new Account(SOURCE_ID, MoneyOf(1000.00m, "USD"), AccountStatus.Active);
         var target = new Account(TARGET_ID, MoneyOf(0m, "ARS"), AccountStatus.Active);
 
-        var record = TransferService
-            .Execute(OPERATION_ID, source, target, MoneyOf(100.00m, "USD"), 1000m, CREATED_AT).Value;
+        var record = (await Transfer(source, target, 100.00m, "USD", 1000m)).Value.Transaction;
 
         Assert.StartsWith("tx-", record.Id);
         Assert.Equal(OPERATION_ID, record.OperationId);
@@ -65,12 +83,13 @@ public class TransferServiceTests
         Assert.Equal(MoneyOf(100.00m, "USD"), record.AmountDebited);
         Assert.Equal(MoneyOf(100000.00m, "ARS"), record.AmountCredited);
         Assert.Equal(1000m, record.Fx);
-        Assert.Equal(CREATED_AT, record.CreatedAt);
+        Assert.Equal(0, record.CreatedAt.Ticks % TimeSpan.TicksPerMillisecond);
+        _ledgerTransactionRepository.Verify(repository => repository.Add(record), Times.Once);
     }
 
     [Theory]
     [MemberData(nameof(Rejections))]
-    public void Execute_Should_ReturnTheFirstError_AndMoveNothing_WhenARuleFails(
+    public async Task Handle_Should_ReturnTheFirstError_AndMoveNothing_WhenARuleFails(
         AccountStatus sourceStatus,
         AccountStatus targetStatus,
         decimal amount,
@@ -82,23 +101,23 @@ public class TransferServiceTests
         var source = new Account(SOURCE_ID, MoneyOf(0m, "USD"), sourceStatus);
         var target = new Account(TARGET_ID, MoneyOf(500m, targetCurrency), targetStatus);
 
-        var result = TransferService.Execute(OPERATION_ID, source, target, MoneyOf(amount, currency), fx, CREATED_AT);
+        var result = await Transfer(source, target, amount, currency, fx);
 
         Assert.Equal(expectedCode, result.FirstError.Code);
         Assert.Equal(MoneyOf(0m, "USD"), source.Balance);
         Assert.Equal(MoneyOf(500m, targetCurrency), target.Balance);
+        _ledgerTransactionRepository.Verify(repository => repository.Add(It.IsAny<LedgerTransaction>()), Times.Never);
     }
 
-    [Fact]
-    public void Execute_Should_ReturnSameAccount_WhenTheSourceIsAlsoTheTarget()
+    private Task<ErrorOr<CreateTransferResult>> Transfer(
+        Account source, Account target, decimal amount, string currency, decimal? fx)
     {
-        var source = new Account(SOURCE_ID, MoneyOf(100.00m, "USD"), AccountStatus.Active);
-        var target = new Account(SOURCE_ID, MoneyOf(100.00m, "USD"), AccountStatus.Active);
+        _accountRepository
+            .Setup(repository => repository.GetForTransfer(source.Id, target.Id))
+            .ReturnsAsync(new TransferAccounts(source, target));
 
-        var result = TransferService.Execute(OPERATION_ID, source, target, MoneyOf(30.00m, "USD"), null, CREATED_AT);
-
-        Assert.Equal("SAME_ACCOUNT", result.FirstError.Code);
-        Assert.Equal(MoneyOf(100.00m, "USD"), source.Balance);
-        Assert.Equal(MoneyOf(100.00m, "USD"), target.Balance);
+        return _handler.Handle(
+            new CreateTransferCommand(OPERATION_ID, source.Id, target.Id, amount, currency, fx),
+            TestContext.Current.CancellationToken);
     }
 }

@@ -1,8 +1,8 @@
 using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Treasury.Api.Configuration;
 using Treasury.Api.Errors;
-using Treasury.Api.OpenApi;
 using Treasury.Application.Transfers.Commands.CreateTransfer;
 using Treasury.Contracts.Common;
 using Treasury.Contracts.Transfers.CreateTransfer;
