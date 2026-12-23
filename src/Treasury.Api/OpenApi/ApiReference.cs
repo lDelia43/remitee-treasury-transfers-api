@@ -15,6 +15,7 @@ public static class ApiReference
             options.AddDocumentTransformer((document, _, _) =>
             {
                 document.Info.Title = "Treasury Transfers API";
+                document.Info.Description = ApiDescriptions.INTRODUCTION;
                 return Task.CompletedTask;
             });
 
