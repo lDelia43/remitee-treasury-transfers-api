@@ -13,6 +13,7 @@ Whoever reviews the API needs to read its contract and try it without writing a 
 - `Microsoft.AspNetCore.OpenApi` generates the OpenAPI document from the code, at `/openapi/v1.json`.
 - Scalar shows it at `/scalar`, and sends requests from the browser.
 - Both are served only in the Development environment, which is what [Microsoft recommends](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/using-openapi-documents) to limit the information that is disclosed.
+- The toolbar, the AI chat and the usage tracking of Scalar are off, so the reference only talks to this API.
 
 ## Alternatives considered
 

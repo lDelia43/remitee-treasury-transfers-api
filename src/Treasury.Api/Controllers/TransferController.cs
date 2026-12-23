@@ -9,6 +9,7 @@ namespace Treasury.Api.Controllers;
 
 [ApiController]
 [Route("transfers")]
+[Produces("application/json")]
 public class TransferController : ControllerBase
 {
     private readonly ISender _mediator;
@@ -21,6 +22,7 @@ public class TransferController : ControllerBase
     }
 
     // TODO: declare the error status codes once the error mapping is defined.
+    /// <summary>Transfer funds between two internal accounts</summary>
     [HttpPost]
     [ProducesResponseType<CreateTransferResponse>(StatusCodes.Status201Created)]
     public async Task<IActionResult> CreateTransfer(
