@@ -33,6 +33,8 @@ var app = builder.Build();
     await DbSeeder.SeedAsync(app.Services);
     app.UseExceptionHandler();
     app.MapControllers();
+    app.MapGet("/health", () => new { status = "Healthy" }).ExcludeFromDescription();
+    app.MapGet("/", () => Results.Redirect("/health")).ExcludeFromDescription();
     app.MapApiReference();
     app.Run();
 }

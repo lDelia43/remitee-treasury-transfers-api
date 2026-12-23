@@ -27,4 +27,16 @@ public class StartupTests
 
         Assert.IsType<CreateTransferCommandHandler>(handler);
     }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/health")]
+    public async Task Api_Should_SayThatItIsHealthy(string url)
+    {
+        using var api = new TreasuryApi(_server);
+
+        var body = await api.CreateClient().GetStringAsync(url, TestContext.Current.CancellationToken);
+
+        Assert.Equal("""{"status":"Healthy"}""", body);
+    }
 }

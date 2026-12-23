@@ -14,6 +14,8 @@ Backend for the **Treasury Transfers** technical challenge (Remitee): a REST API
 
 Built with **.NET 10**, following **Clean Architecture**, **DDD** and **CQRS**.
 
+**Try it online:** [api-production-5391a7df.up.railway.app/scalar](https://api-production-5391a7df.up.railway.app/scalar). The accounts are fictional and everyone who tries it shares them, so the balances may have changed. To send the example again, use a new `operationId`.
+
 ## Architecture
 
 The solution is organized in layers, with dependencies always pointing toward the domain:
@@ -45,6 +47,7 @@ docker compose up --build
 
 - API: `http://localhost:8080`
 - API reference: `http://localhost:8080/scalar`
+- Health: `http://localhost:8080/health`
 
 `docker compose down` stops it and keeps the balances. Add `--volumes` to erase them and go back to the seed accounts.
 
