@@ -13,11 +13,20 @@ public sealed class PostgresServer : IAsyncLifetime
 
     public async ValueTask DisposeAsync() => await _container.DisposeAsync();
 
-    public string NewConnectionString() => new NpgsqlConnectionStringBuilder(_container.GetConnectionString())
+    public string CreateEmptyDatabase()
     {
-        Database = $"treasury_{Guid.NewGuid():N}",
-        Pooling = false,
-    }.ConnectionString;
+        var name = $"treasury_{Guid.NewGuid():N}";
+        using var connection = new NpgsqlConnection(_container.GetConnectionString());
+        connection.Open();
+        using var command = new NpgsqlCommand($"CREATE DATABASE {name}", connection);
+        command.ExecuteNonQuery();
+
+        return new NpgsqlConnectionStringBuilder(_container.GetConnectionString())
+        {
+            Database = name,
+            Pooling = false,
+        }.ConnectionString;
+    }
 }
 
 [CollectionDefinition(PostgresServer.COLLECTION)]
