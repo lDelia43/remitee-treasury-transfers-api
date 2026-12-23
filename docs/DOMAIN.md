@@ -16,7 +16,6 @@
 
 - **`Account`** is an aggregate root. Its balance only changes through `Debit` and `Credit`.
 - **`LedgerTransaction`** is an aggregate root. It only exists for completed transfers, so `COMPLETED` is its only status. A rejected transfer leaves no record in the ledger.
-- **`TransferService`** is a domain service. It applies the rules that need both accounts, moves the funds and returns the `LedgerTransaction`.
 - **`Money`** and **`Currency`** are value objects. They never change, and two of them are equal when their content is equal.
 
 ## Rules
@@ -30,9 +29,10 @@
 | Only an active account is debited or credited | `Account` |
 | An account only moves amounts in its own currency | `Account` |
 | A balance never goes below zero | `Account` |
-| A transfer is between two different accounts, and both are active | `TransferService` |
-| An `fx` is required between different currencies, and rejected otherwise | `TransferService` |
-| A transfer always credits something | `TransferService` |
+| A transfer is between two different accounts | `CreateTransferCommandValidator` |
+| Both accounts of a transfer are active | `CreateTransferCommandHandler` |
+| An `fx` is required between different currencies, and rejected otherwise | `CreateTransferCommandHandler` |
+| A transfer always credits something | `CreateTransferCommandHandler` |
 | A recorded transfer never changes | `LedgerTransaction` |
 
 ## Conversion examples

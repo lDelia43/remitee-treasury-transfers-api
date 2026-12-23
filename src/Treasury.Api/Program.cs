@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
+using Treasury.Api.Configuration;
 using Treasury.Api.Errors;
 using Treasury.Api.Mappings;
-using Treasury.Api.OpenApi;
 using Treasury.Application;
 using Treasury.Contracts.Common;
 using Treasury.Infrastructure;

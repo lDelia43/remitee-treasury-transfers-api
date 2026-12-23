@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text.Json;
-using Treasury.Api.OpenApi;
+using Treasury.Api.Configuration;
 
 namespace Treasury.Tests.Api;
 

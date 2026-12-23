@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Treasury.Application.Common.Interfaces.Persistence;
-using Treasury.Domain.AggregateModels.AccountAggregate;
+using Treasury.Application.Transfers.Common.CreateTransfer;
 
 namespace Treasury.Infrastructure.Persistence.Repositories;
 
@@ -13,7 +13,7 @@ public class AccountRepository : IAccountRepository
         _context = context;
     }
 
-    public async Task<(Account? Source, Account? Target)> GetForTransfer(string sourceId, string targetId)
+    public async Task<TransferAccounts> GetForTransfer(string sourceId, string targetId)
     {
         string[] ids = [sourceId, targetId];
 
@@ -22,6 +22,6 @@ public class AccountRepository : IAccountRepository
             .FromSql($"""SELECT * FROM "Accounts" WHERE "Id" = ANY ({ids}) ORDER BY "Id" FOR UPDATE""")
             .ToDictionaryAsync(account => account.Id);
 
-        return (accounts.GetValueOrDefault(sourceId), accounts.GetValueOrDefault(targetId));
+        return new TransferAccounts(accounts.GetValueOrDefault(sourceId), accounts.GetValueOrDefault(targetId));
     }
 }

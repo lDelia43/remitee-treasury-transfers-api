@@ -23,8 +23,8 @@ Treasury.Domain         ──►  (no other project)
 
 1. `TransferController` turns the request into a `CreateTransferCommand` and sends it through MediatR. It decides nothing.
 2. `ValidateBehavior` runs before the handler and checks what can be known from the request alone.
-3. `CreateTransferCommandHandler` coordinates the operation inside one unit of work. It locks both accounts, looks up the `operationId`, hands the accounts to `TransferService` and records the transaction.
-4. `TransferService`, `Account` and `Money` apply the business rules.
+3. `CreateTransferCommandHandler` coordinates the operation inside one unit of work. It locks both accounts, looks up the `operationId`, checks the rules that need both accounts, moves the funds and records the transaction.
+4. `Account` and `Money` protect every balance and every amount.
 5. The unit of work commits every change at once, or rolls them all back.
 6. The handler returns the transaction or the error, as an `ErrorOr`. `GlobalExceptionHandler` gives each error its status and its body.
 
@@ -33,8 +33,7 @@ Treasury.Domain         ──►  (no other project)
 | What the rule needs | Where it goes | Example |
 |---|---|---|
 | Only the request | `CreateTransferCommandValidator` | The two accounts are different |
-| Data that has to be loaded | `CreateTransferCommandHandler` | The account exists |
-| Both accounts at the same time | `TransferService`, in `Treasury.Domain` | Both are active |
+| Data that has to be loaded | `CreateTransferCommandHandler` | Both accounts exist and are active |
 | To protect a balance or an amount | `Account` or `Money`, in `Treasury.Domain` | There are enough funds |
 | HTTP | `Treasury.Api` | The status of each error |
 
@@ -58,5 +57,6 @@ The public version runs on Railway, with the same `Dockerfile` and its own Postg
 | Level | What it covers | How |
 |---|---|---|
 | Domain | Each rule and its limits | Plain objects, without mocks |
+| Handler | The steps of a transfer and the order of its checks | Repositories replaced with Moq |
 | Storage | The seed accounts, all or nothing, and simultaneous operations | The real services of `AddInfrastructure`, over a PostgreSQL in Docker |
 | Endpoint | The whole path: JSON, validation, statuses, atomicity and simultaneous requests | The real API with `WebApplicationFactory`, over the same PostgreSQL |
