@@ -4,6 +4,7 @@ using Treasury.Api.Mappings;
 using Treasury.Api.OpenApi;
 using Treasury.Application;
 using Treasury.Infrastructure;
+using Treasury.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
     builder.Services.AddControllers()
         .AddJsonOptions(options => options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict);
     builder.Services.AddApiReference();
-    builder.Services.AddInfrastructure().AddApplication();
+    builder.Services.AddInfrastructure(builder.Configuration).AddApplication();
     builder.Services.AddAutoMapper(cfg => cfg.AddProfile<TransferMappingProfile>());
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
     builder.Services.AddProblemDetails();
@@ -21,6 +22,7 @@ var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
 {
+    await DbSeeder.SeedAsync(app.Services);
     app.UseExceptionHandler();
     app.MapControllers();
     app.MapApiReference();

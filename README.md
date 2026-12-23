@@ -11,7 +11,7 @@ Backend for the **Treasury Transfers** technical challenge (Remitee): a REST API
 
 Built with **.NET 10**, following **Clean Architecture**, **DDD** and **CQRS**.
 
-> **Status:** the structure of the project is ready and the business rules are next. Until [#9](https://github.com/lDelia43/remitee-treasury-transfers-api/issues/9) is done, `POST /transfers` answers 500.
+> **Status:** the business rules and the storage are ready, and the endpoint is next. Until [#9](https://github.com/lDelia43/remitee-treasury-transfers-api/issues/9) is done, `POST /transfers` answers 500.
 
 ## Architecture
 
@@ -29,14 +29,12 @@ Treasury.Domain         ──►  (no other project)                     (busin
 
 ## Requirements
 
-One of these two:
-
-- [Docker](https://www.docker.com/), with Docker Compose
-- [.NET SDK 10.0](https://dotnet.microsoft.com/download)
+- [Docker](https://www.docker.com/), with Docker Compose. It is enough to run the API.
+- [.NET SDK 10.0](https://dotnet.microsoft.com/download), only to run it outside Docker or to run the tests.
 
 ## Running the API
 
-There is no database and nothing to configure. Balances live in memory, so a restart brings back the seed accounts.
+There is nothing to configure. The first time, the API creates its tables and the seed accounts in PostgreSQL, which runs in Docker.
 
 ### Option A: Docker Compose (recommended)
 
@@ -47,18 +45,27 @@ docker compose up --build
 - API: `http://localhost:8080`
 - API reference: `http://localhost:8080/scalar`
 
-`docker compose down` stops it. Set `API_PORT` to use a port other than 8080.
+`docker compose down` stops it and keeps the balances. Add `--volumes` to erase them and go back to the seed accounts.
+
+Set `API_PORT` if port 8080 is taken, and `DB_PORT` if 5433, the one of the database, is.
 
 ### Option B: .NET SDK
 
 ```bash
+# Only the database
+docker compose up --detach --wait db
+
 dotnet run --project src/Treasury.Api
 ```
+
+With another `DB_PORT`, the API also needs its connection string in `ConnectionStrings__Default`.
 
 - API: `http://localhost:5001`
 - API reference: `http://localhost:5001/scalar`
 
 ## Tests
+
+Docker has to be running: the tests that need a database start their own PostgreSQL.
 
 ```bash
 # Run all tests
@@ -74,6 +81,7 @@ GitHub Actions builds the solution, runs every test and starts the Docker Compos
 
 - **Clean Architecture, DDD and CQRS**: the rules about money know nothing about HTTP or storage, so they can be tested on their own. [ADR 0001](docs/decisions/0001-clean-architecture-and-cqrs.md)
 - **`decimal` and a `Money` type**: no floating-point errors, and no way to mix two currencies by mistake. [ADR 0002](docs/decisions/0002-money-is-a-decimal-with-its-currency.md)
+- **PostgreSQL**: balances, transactions and keys survive a restart, and a transfer locks its two accounts so that nobody spends the same balance twice. The challenge asks for less, only memory. [ADR 0009](docs/decisions/0009-store-accounts-in-postgresql.md)
 - **Scalar**: the API reference is generated from the code and can send requests. [ADR 0008](docs/decisions/0008-api-reference-with-scalar.md)
 
 The rest, with the alternatives that were discarded, are in [`docs/decisions/`](docs/README.md#decision-records).

@@ -14,7 +14,7 @@ Treasury.Domain         ──►  (no other project)
 |---|---|
 | `src/Treasury.Domain` | Accounts, money and ledger transactions, with their rules |
 | `src/Treasury.Application` | The use case, its validation, and the interfaces it needs from storage |
-| `src/Treasury.Infrastructure` | Storage in memory: repositories, unit of work and seed accounts |
+| `src/Treasury.Infrastructure` | Storage in PostgreSQL: mapping, migrations, repositories, unit of work and seed accounts |
 | `src/Treasury.Contracts` | The request and the responses of the API |
 | `src/Treasury.Api` | Controller, error handling, API reference and startup |
 | `tests/Treasury.Tests` | Every test, in folders that mirror `src/` |
@@ -23,9 +23,9 @@ Treasury.Domain         ──►  (no other project)
 
 1. `TransferController` turns the request into a `CreateTransferCommand` and sends it through MediatR. It decides nothing.
 2. `ValidateBehavior` runs before the handler and checks what can be known from the request alone.
-3. `CreateTransferCommandHandler` coordinates the operation inside one unit of work. It looks up the `operationId`, loads both accounts, hands them to `TransferService` and saves the result.
+3. `CreateTransferCommandHandler` coordinates the operation inside one unit of work. It looks up the `operationId`, locks both accounts, hands them to `TransferService` and records the transaction.
 4. `TransferService`, `Account` and `Money` apply the business rules.
-5. The unit of work applies every change at once, or drops them all.
+5. The unit of work commits every change at once, or rolls them all back.
 6. The handler returns the transaction or the error, as an `ErrorOr`, and the API turns it into a status and a body.
 
 ## Where a rule goes
@@ -40,9 +40,9 @@ Treasury.Domain         ──►  (no other project)
 
 ## Running it
 
-The API is a single process without a database. It runs with the .NET SDK, or in a container with `docker compose up --build`.
+`docker compose up --build` starts the API and its PostgreSQL database. When the API starts, it applies the migrations and creates the seed accounts if there are none.
 
-Balances and transactions live in memory, so a restart brings back the seed accounts.
+The data is in a Docker volume, so a restart keeps it.
 
 ## Tests
 
@@ -50,5 +50,5 @@ Balances and transactions live in memory, so a restart brings back the seed acco
 |---|---|---|
 | Domain | Each rule and its limits | Plain objects, without mocks |
 | Application | The steps of the handler and the validator | Repositories mocked with Moq |
-| Storage | The seed accounts, all or nothing, and simultaneous operations | The real services of `AddInfrastructure`, one scope per request |
-| Endpoint | The whole path: JSON, statuses, atomicity and simultaneous requests | The real API in memory, with `WebApplicationFactory` |
+| Storage | The seed accounts, all or nothing, and simultaneous operations | The real services of `AddInfrastructure`, over a PostgreSQL in Docker |
+| Endpoint | The whole path: JSON, statuses, atomicity and simultaneous requests | The real API with `WebApplicationFactory`, over the same PostgreSQL |

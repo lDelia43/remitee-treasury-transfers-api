@@ -9,7 +9,7 @@ namespace Treasury.Domain.AggregateModels.AccountAggregate;
 /// <summary>An internal treasury account. Its balance only changes through a debit or a credit.</summary>
 public sealed class Account : AggregateRoot<string>
 {
-    public Money Balance { get; private set; }
+    public Money Balance { get; private set; } = null!;
     public AccountStatus Status { get; private set; }
     public bool IsActive => Status == AccountStatus.Active;
 
@@ -19,6 +19,8 @@ public sealed class Account : AggregateRoot<string>
         Balance = balance;
         Status = status;
     }
+
+    private Account() { }
 
     public ErrorOr<Success> Debit(Money amount) => ChangeBalance(Balance.Subtract(amount));
 

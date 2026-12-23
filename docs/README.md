@@ -21,9 +21,10 @@ Each one explains a choice, what was discarded and what it costs.
 | [0003](decisions/0003-truncate-the-credited-amount.md) | Truncate the credited amount | Accepted |
 | [0004](decisions/0004-reject-fx-for-the-same-currency.md) | Reject `fx` between accounts of the same currency | Accepted |
 | [0005](decisions/0005-idempotency-by-operation-id.md) | `operationId` makes a retry safe | Accepted |
-| [0006](decisions/0006-atomic-transfers-in-memory.md) | One lock and staged changes make a transfer atomic | Accepted |
+| [0006](decisions/0006-atomic-transfers-in-memory.md) | One lock and staged changes make a transfer atomic | Superseded by 0009 |
 | [0007](decisions/0007-error-contract.md) | Errors carry a stable code, and the domain returns them | Accepted |
 | [0008](decisions/0008-api-reference-with-scalar.md) | Serve the API reference with Scalar | Accepted |
+| [0009](decisions/0009-store-accounts-in-postgresql.md) | PostgreSQL stores the accounts and the ledger | Accepted |
 
 ## Rules for these documents
 

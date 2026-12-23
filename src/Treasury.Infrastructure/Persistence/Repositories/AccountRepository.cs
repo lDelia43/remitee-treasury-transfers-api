@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Treasury.Application.Common.Interfaces.Persistence;
 using Treasury.Domain.AggregateModels.AccountAggregate;
 
@@ -5,24 +6,23 @@ namespace Treasury.Infrastructure.Persistence.Repositories;
 
 public class AccountRepository : IAccountRepository
 {
-    private readonly InMemoryUnitOfWork _unitOfWork;
+    private readonly ApplicationDbContext _context;
 
-    public AccountRepository(InMemoryUnitOfWork unitOfWork)
+    public AccountRepository(ApplicationDbContext context)
     {
-        _unitOfWork = unitOfWork;
+        _context = context;
     }
 
-    public Task<Account?> GetById(string id)
+    public async Task<(Account? Source, Account? Target)> GetForTransfer(string sourceId, string targetId)
     {
-        var row = _unitOfWork.State.Accounts.GetValueOrDefault(id);
-        return Task.FromResult(row is null ? null : new Account(row.Id, row.Balance, row.Status));
-    }
+        string[] ids = [sourceId, targetId];
 
-    public Task Update(Account account)
-    {
-        var state = _unitOfWork.State;
-        var row = new AccountRow(account.Id, account.Balance, account.Status);
-        _unitOfWork.State = state with { Accounts = state.Accounts.SetItem(row.Id, row) };
-        return Task.CompletedTask;
+        // FOR UPDATE locks the accounts, and the order by id is what keeps two crossed transfers
+        // from waiting for each other.
+        var accounts = await _context.Accounts
+            .FromSql($"""SELECT * FROM "Accounts" WHERE "Id" = ANY ({ids}) ORDER BY "Id" FOR UPDATE""")
+            .ToDictionaryAsync(account => account.Id);
+
+        return (accounts.GetValueOrDefault(sourceId), accounts.GetValueOrDefault(targetId));
     }
 }

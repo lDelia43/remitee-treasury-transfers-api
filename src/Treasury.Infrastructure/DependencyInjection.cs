@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Treasury.Application.Common.Interfaces.Persistence;
 using Treasury.Infrastructure.Persistence;
@@ -7,20 +9,18 @@ namespace Treasury.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddPersistence();
+        services.AddPersistence(configuration);
         return services;
     }
 
-    public static IServiceCollection AddPersistence(this IServiceCollection services)
+    public static IServiceCollection AddPersistence(this IServiceCollection services, IConfiguration configuration)
     {
-        // A single store for every request, created here so that the seed accounts are loaded at startup.
-        services.AddSingleton(new InMemoryStore());
+        services.AddDbContext<ApplicationDbContext>(options =>
+            options.UseNpgsql(configuration.GetConnectionString("Default")));
 
-        // Within a request, the repositories write in the same unit of work that the handler runs.
-        services.AddScoped<InMemoryUnitOfWork>();
-        services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<InMemoryUnitOfWork>());
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IAccountRepository, AccountRepository>();
         services.AddScoped<ILedgerTransactionRepository, LedgerTransactionRepository>();
 

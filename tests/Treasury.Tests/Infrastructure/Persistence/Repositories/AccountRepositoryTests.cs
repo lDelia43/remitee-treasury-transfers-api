@@ -1,66 +1,56 @@
-using ErrorOr;
-using Microsoft.Extensions.DependencyInjection;
-using Treasury.Domain.AggregateModels.AccountAggregate.Enums;
-using Treasury.Infrastructure;
-using static Treasury.Tests.Domain.DomainData;
+using Microsoft.EntityFrameworkCore;
 
 namespace Treasury.Tests.Infrastructure.Persistence.Repositories;
 
-public class AccountRepositoryTests
+public class AccountRepositoryTests : DatabaseTests
 {
-    private const string ACCOUNT_ID = "ACC-USD-2";
-
-    private readonly RequestServices _request = RequestServices.From(
-        new ServiceCollection().AddInfrastructure().BuildServiceProvider());
-
-    public static TheoryData<string, decimal, string, AccountStatus> Seed => new()
-    {
-        { "ACC-USD-1", 10000.00m, "USD", AccountStatus.Active },
-        { "ACC-USD-2", 500.00m, "USD", AccountStatus.Active },
-        { "ACC-ARS-1", 1000000.00m, "ARS", AccountStatus.Active },
-        { "ACC-CLP-1", 0m, "CLP", AccountStatus.Active },
-        { "ACC-FROZEN", 9999.00m, "USD", AccountStatus.Frozen },
-    };
+    public AccountRepositoryTests(PostgresServer server) : base(server) { }
 
     [Theory]
-    [MemberData(nameof(Seed))]
-    public async Task GetById_Should_ReturnTheSeedAccount_WhenNothingHasChanged(
-        string id, decimal balance, string currency, AccountStatus status)
+    [InlineData("ACC-USD-2", "ACC-ARS-1")]
+    [InlineData("ACC-ARS-1", "ACC-USD-2")]
+    public async Task GetForTransfer_Should_ReturnEachAccountInItsPlace_WhateverTheirOrder(string sourceId, string targetId)
     {
-        var account = await _request.Accounts.GetById(id);
+        var (source, target) = await NewRequest().Accounts.GetForTransfer(sourceId, targetId);
 
-        Assert.Equal(id, account?.Id);
-        Assert.Equal(MoneyOf(balance, currency), account?.Balance);
-        Assert.Equal(status, account?.Status);
+        Assert.Equal(sourceId, source?.Id);
+        Assert.Equal(targetId, target?.Id);
     }
 
     [Fact]
-    public async Task GetById_Should_ReturnNull_WhenTheAccountDoesNotExist()
+    public async Task GetForTransfer_Should_ReturnNull_ForAnAccountThatDoesNotExist()
     {
-        Assert.Null(await _request.Accounts.GetById("ACC-NONE"));
+        var (source, target) = await NewRequest().Accounts.GetForTransfer("ACC-NONE", "ACC-USD-1");
+
+        Assert.Null(source);
+        Assert.NotNull(target);
     }
 
     [Fact]
-    public async Task GetByIdAndUpdate_Should_WorkWithCopies_SoThatOnlyUpdateSaves()
+    public async Task GetForTransfer_Should_LockTheLowestIdFirst()
     {
-        await _request.UnitOfWork.Execute<Success>(async () =>
-        {
-            var account = await _request.Accounts.GetById(ACCOUNT_ID);
-            account!.Debit(MoneyOf(100.00m, "USD"));
-            Assert.Equal(MoneyOf(500.00m, "USD"), (await _request.Accounts.GetById(ACCOUNT_ID))!.Balance);
+        // In a database in use, PostgreSQL reads a small table in the order in which its rows last changed.
+        // This leaves ACC-ARS-1 after ACC-USD-2.
+        await NewRequest().Context.Database.ExecuteSqlAsync(
+            $"""
+            UPDATE "Accounts" SET "Status" = "Status" WHERE "Id" = 'ACC-ARS-1';
+            ANALYZE "Accounts";
+            """, TestToken);
+        var holder = NewRequest();
+        var waiting = NewRequest();
+        await using var holderTransaction = await holder.Context.Database.BeginTransactionAsync(TestToken);
+        await holder.Accounts.GetForTransfer("ACC-ARS-1", "ACC-ARS-1");
 
-            await _request.Accounts.Update(account);
-            account.Debit(MoneyOf(100.00m, "USD"));
-            Assert.Equal(MoneyOf(400.00m, "USD"), (await _request.Accounts.GetById(ACCOUNT_ID))!.Balance);
-            return Result.Success;
-        }, TestContext.Current.CancellationToken);
-    }
+        await using var waitingTransaction = await waiting.Context.Database.BeginTransactionAsync(TestToken);
+        var both = waiting.Accounts.GetForTransfer("ACC-USD-2", "ACC-ARS-1");
+        await Task.Delay(300, TestToken);
+        var free = await NewRequest().Context.Database
+            .SqlQuery<string>($"""SELECT "Id" FROM "Accounts" FOR UPDATE SKIP LOCKED""")
+            .ToListAsync(TestToken);
+        await holderTransaction.RollbackAsync(TestToken);
+        await both;
 
-    [Fact]
-    public async Task Update_Should_Throw_WhenItIsOutsideAUnitOfWork()
-    {
-        var account = await _request.Accounts.GetById(ACCOUNT_ID);
-
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _request.Accounts.Update(account!));
+        // While it waited for the first account, it had not locked the second.
+        Assert.Contains("ACC-USD-2", free);
     }
 }

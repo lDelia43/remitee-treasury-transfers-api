@@ -1,24 +1,30 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Treasury.Tests.Api;
 
+[Collection(PostgresServer.COLLECTION)]
 public class ApiReferenceTests
 {
     private const string DOCUMENT_URL = "/openapi/v1.json";
     private const string SCALAR_URL = "/scalar";
+
+    private readonly PostgresServer _server;
+
+    public ApiReferenceTests(PostgresServer server)
+    {
+        _server = server;
+    }
 
     [Theory]
     [InlineData(DOCUMENT_URL)]
     [InlineData(SCALAR_URL)]
     public async Task Reference_Should_BeServed_InDevelopment(string url)
     {
-        using var factory = CreateApi("Development");
+        using var api = new TreasuryApi(_server);
 
-        var response = await factory.CreateClient().GetAsync(url, TestContext.Current.CancellationToken);
+        var response = await api.CreateClient().GetAsync(url, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -28,9 +34,9 @@ public class ApiReferenceTests
     [InlineData(SCALAR_URL)]
     public async Task Reference_Should_NotBeServed_InProduction(string url)
     {
-        using var factory = CreateApi("Production");
+        using var api = new TreasuryApi(_server, "Production");
 
-        var response = await factory.CreateClient().GetAsync(url, TestContext.Current.CancellationToken);
+        var response = await api.CreateClient().GetAsync(url, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -66,22 +72,19 @@ public class ApiReferenceTests
               "currency": "USD"
             }
             """;
-        using var factory = CreateApi("Development");
+        using var api = new TreasuryApi(_server);
         using var content = new StringContent(BODY, Encoding.UTF8, "application/json");
 
-        var response = await factory.CreateClient()
+        var response = await api.CreateClient()
             .PostAsync("/transfers", content, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    private static WebApplicationFactory<Program> CreateApi(string environment) =>
-        new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.UseEnvironment(environment));
-
-    private static async Task<JsonElement> GetRequestSchema()
+    private async Task<JsonElement> GetRequestSchema()
     {
-        using var factory = CreateApi("Development");
-        var json = await factory.CreateClient().GetStringAsync(DOCUMENT_URL, TestContext.Current.CancellationToken);
+        using var api = new TreasuryApi(_server);
+        var json = await api.CreateClient().GetStringAsync(DOCUMENT_URL, TestContext.Current.CancellationToken);
 
         return JsonDocument.Parse(json).RootElement
             .GetProperty("components").GetProperty("schemas").GetProperty("CreateTransferRequest");
