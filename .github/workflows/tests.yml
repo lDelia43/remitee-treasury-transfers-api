@@ -40,8 +40,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Create the .env file
+        run: cp compose/.env.example compose/.env
+
       - name: Build and start the API
-        run: docker compose up --build --detach
+        run: docker compose -f compose/docker-compose.yml up --build --detach
 
       - name: Check that it answers
         run: curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors --output /dev/null http://localhost:8080/openapi/v1.json
