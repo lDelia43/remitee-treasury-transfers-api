@@ -17,31 +17,29 @@ public static class TransferService
         DateTime createdAt)
     {
         if (source == target)
-        {
             return DomainErrors.SAME_ACCOUNT;
-        }
+
         if (!source.IsActive || !target.IsActive)
-        {
             return DomainErrors.ACCOUNT_NOT_ACTIVE;
-        }
+
         if (amount.Currency != source.Balance.Currency)
-        {
             return DomainErrors.CURRENCY_MISMATCH;
-        }
+
         var credited = GetAmountToCredit(amount, target.Balance.Currency, fx);
         if (credited.IsError)
-        {
             return credited.Errors;
-        }
+
         if (credited.Value.Amount == 0)
-        {
             return DomainErrors.CREDIT_TOO_SMALL;
-        }
-        var movement = source.Debit(amount).Then(_ => target.Credit(credited.Value));
-        if (movement.IsError)
-        {
-            return movement.Errors;
-        }
+
+        var debit = source.Debit(amount);
+        if (debit.IsError)
+            return debit.Errors;
+
+        var credit = target.Credit(credited.Value);
+        if (credit.IsError)
+            return credit.Errors;
+
         return new LedgerTransaction(
             $"tx-{Guid.NewGuid()}",
             operationId,
@@ -55,10 +53,16 @@ public static class TransferService
 
     private static ErrorOr<Money> GetAmountToCredit(Money amount, Currency target, decimal? fx)
     {
-        if (amount.Currency == target)
-        {
-            return fx is null ? amount : DomainErrors.FX_NOT_ALLOWED;
-        }
-        return fx is null ? DomainErrors.FX_REQUIRED : amount.ConvertTo(target, fx.Value);
+        var sameCurrency = amount.Currency == target;
+        if (sameCurrency && fx is not null)
+            return DomainErrors.FX_NOT_ALLOWED;
+
+        if (sameCurrency)
+            return amount;
+
+        if (fx is null)
+            return DomainErrors.FX_REQUIRED;
+
+        return amount.ConvertTo(target, fx.Value);
     }
 }

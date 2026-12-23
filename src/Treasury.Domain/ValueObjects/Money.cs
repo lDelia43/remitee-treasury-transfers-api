@@ -18,9 +18,8 @@ public sealed class Money : ValueObject
     public static ErrorOr<Money> Create(decimal amount, Currency currency)
     {
         if (amount < 0 || amount != Truncate(amount, currency))
-        {
             return DomainErrors.INVALID_AMOUNT;
-        }
+
         return new Money(amount, currency);
     }
 
@@ -30,9 +29,8 @@ public sealed class Money : ValueObject
     public ErrorOr<Money> ConvertTo(Currency target, decimal fx)
     {
         if (fx <= 0)
-        {
             return DomainErrors.INVALID_FX;
-        }
+
         try
         {
             return new Money(Truncate(Amount * fx, target), target);
@@ -46,22 +44,19 @@ public sealed class Money : ValueObject
     public ErrorOr<Money> Add(Money other)
     {
         if (other.Currency != Currency)
-        {
             return DomainErrors.CURRENCY_MISMATCH;
-        }
+
         return new Money(Amount + other.Amount, Currency);
     }
 
     public ErrorOr<Money> Subtract(Money other)
     {
         if (other.Currency != Currency)
-        {
             return DomainErrors.CURRENCY_MISMATCH;
-        }
+
         if (other.Amount > Amount)
-        {
             return DomainErrors.INSUFFICIENT_FUNDS;
-        }
+
         return new Money(Amount - other.Amount, Currency);
     }
 

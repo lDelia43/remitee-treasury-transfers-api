@@ -25,9 +25,8 @@ public sealed class Currency : ValueObject
     {
         var currency = SUPPORTED.FirstOrDefault(c => c.Code == code);
         if (currency is null)
-        {
             return DomainErrors.UNSUPPORTED_CURRENCY;
-        }
+
         return currency;
     }
 

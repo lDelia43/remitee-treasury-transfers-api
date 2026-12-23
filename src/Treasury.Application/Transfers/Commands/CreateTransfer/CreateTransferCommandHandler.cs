@@ -31,9 +31,7 @@ public class CreateTransferCommandHandler : IRequestHandler<CreateTransferComman
     {
         var amount = Money.Create(request.Amount, request.Currency);
         if (amount.IsError)
-        {
             return amount.Errors;
-        }
 
         var (source, target) = await _accountRepository.GetForTransfer(request.SourceAccountId, request.TargetAccountId);
 
@@ -47,18 +45,18 @@ public class CreateTransferCommandHandler : IRequestHandler<CreateTransferComman
         }
 
         if (source is null || target is null)
-        {
             return DomainErrors.ACCOUNT_NOT_FOUND;
-        }
 
-        // In milliseconds, because PostgreSQL would drop the last digits and a retry would not get the same date.
-        var now = DateTimeOffset.FromUnixTimeMilliseconds(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()).UtcDateTime;
-        var transaction = TransferService.Execute(request.OperationId, source, target, amount.Value, request.Fx, now);
+        var transaction = TransferService.Execute(
+            request.OperationId, source, target, amount.Value, request.Fx, NowInMilliseconds());
         if (transaction.IsError)
-        {
             return transaction.Errors;
-        }
+
         await _ledgerTransactionRepository.Add(transaction.Value);
         return new CreateTransferResult(transaction.Value);
     }
+
+    // PostgreSQL would drop the last digits, and a retry would not get the same date.
+    private static DateTime NowInMilliseconds() =>
+        DateTimeOffset.FromUnixTimeMilliseconds(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()).UtcDateTime;
 }
