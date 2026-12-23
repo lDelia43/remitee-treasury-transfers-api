@@ -1,0 +1,11 @@
+name: treasury-transfers
+
+services:
+  api:
+    build: .
+    environment:
+      # Development also serves the API reference, at /scalar.
+      ASPNETCORE_ENVIRONMENT: Development
+    ports:
+      # Set API_PORT to publish it on another port.
+      - "${API_PORT:-8080}:8080"

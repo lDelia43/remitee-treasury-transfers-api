@@ -31,3 +31,17 @@ jobs:
       # Without the last argument, a run that finds no tests would end in green.
       - name: Run tests
         run: dotnet test --no-build --configuration Release --verbosity normal -- RunConfiguration.TreatNoTestsAsError=true
+
+  docker:
+    name: Docker Compose
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build and start the API
+        run: docker compose up --build --detach
+
+      - name: Check that it answers
+        run: curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors --output /dev/null http://localhost:8080/openapi/v1.json
