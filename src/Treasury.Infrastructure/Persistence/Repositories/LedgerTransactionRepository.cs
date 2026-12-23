@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Treasury.Application.Common.Interfaces.Persistence;
 using Treasury.Domain.AggregateModels.LedgerTransactionAggregate;
 
@@ -5,23 +6,21 @@ namespace Treasury.Infrastructure.Persistence.Repositories;
 
 public class LedgerTransactionRepository : ILedgerTransactionRepository
 {
-    private readonly InMemoryUnitOfWork _unitOfWork;
+    private readonly ApplicationDbContext _context;
 
-    public LedgerTransactionRepository(InMemoryUnitOfWork unitOfWork)
+    public LedgerTransactionRepository(ApplicationDbContext context)
     {
-        _unitOfWork = unitOfWork;
+        _context = context;
     }
 
-    public Task<LedgerTransaction?> GetByOperationId(Guid operationId)
+    public async Task<LedgerTransaction?> GetByOperationId(Guid operationId)
     {
-        return Task.FromResult(_unitOfWork.State.Transactions.GetValueOrDefault(operationId));
+        return await _context.LedgerTransactions
+            .SingleOrDefaultAsync(transaction => transaction.OperationId == operationId);
     }
 
-    public Task Add(LedgerTransaction transaction)
+    public async Task Add(LedgerTransaction transaction)
     {
-        var state = _unitOfWork.State;
-        // Add throws if the operationId is already there, as a unique index would.
-        _unitOfWork.State = state with { Transactions = state.Transactions.Add(transaction.OperationId, transaction) };
-        return Task.CompletedTask;
+        await _context.LedgerTransactions.AddAsync(transaction);
     }
 }

@@ -9,10 +9,10 @@ public sealed class LedgerTransaction : AggregateRoot<string>
 {
     /// <summary>Idempotency key provided by the client.</summary>
     public Guid OperationId { get; }
-    public string SourceAccountId { get; }
-    public string TargetAccountId { get; }
-    public Money AmountDebited { get; }
-    public Money AmountCredited { get; }
+    public string SourceAccountId { get; } = null!;
+    public string TargetAccountId { get; } = null!;
+    public Money AmountDebited { get; } = null!;
+    public Money AmountCredited { get; } = null!;
     public decimal? Fx { get; }
     public LedgerTransactionStatus Status { get; }
     public DateTime CreatedAt { get; }
@@ -37,4 +37,6 @@ public sealed class LedgerTransaction : AggregateRoot<string>
         Status = LedgerTransactionStatus.Completed;
         CreatedAt = createdAt;
     }
+
+    private LedgerTransaction() { }
 }
