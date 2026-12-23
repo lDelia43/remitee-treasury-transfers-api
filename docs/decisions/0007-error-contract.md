@@ -1,6 +1,6 @@
 # ADR 0007: Errors carry a stable code, and the domain returns them
 
-Status: Proposed
+Status: Accepted
 
 Date: 2026-12-22
 

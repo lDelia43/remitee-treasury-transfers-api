@@ -1,6 +1,6 @@
 # ADR 0006: One lock and staged changes make a transfer atomic
 
-Status: Proposed
+Status: Accepted
 
 Date: 2026-12-22
 

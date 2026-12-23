@@ -18,11 +18,11 @@ Each one explains a choice, what was discarded and what it costs.
 |---|---|---|
 | [0001](decisions/0001-clean-architecture-and-cqrs.md) | Clean Architecture, with CQRS through MediatR | Accepted |
 | [0002](decisions/0002-money-is-a-decimal-with-its-currency.md) | Money is a decimal amount with its currency | Accepted |
-| [0003](decisions/0003-truncate-the-credited-amount.md) | Truncate the credited amount | Proposed |
-| [0004](decisions/0004-reject-fx-for-the-same-currency.md) | Reject `fx` between accounts of the same currency | Proposed |
-| [0005](decisions/0005-idempotency-by-operation-id.md) | `operationId` makes a retry safe | Proposed |
-| [0006](decisions/0006-atomic-transfers-in-memory.md) | One lock and staged changes make a transfer atomic | Proposed |
-| [0007](decisions/0007-error-contract.md) | Errors carry a stable code, and the domain returns them | Proposed |
+| [0003](decisions/0003-truncate-the-credited-amount.md) | Truncate the credited amount | Accepted |
+| [0004](decisions/0004-reject-fx-for-the-same-currency.md) | Reject `fx` between accounts of the same currency | Accepted |
+| [0005](decisions/0005-idempotency-by-operation-id.md) | `operationId` makes a retry safe | Accepted |
+| [0006](decisions/0006-atomic-transfers-in-memory.md) | One lock and staged changes make a transfer atomic | Accepted |
+| [0007](decisions/0007-error-contract.md) | Errors carry a stable code, and the domain returns them | Accepted |
 | [0008](decisions/0008-api-reference-with-scalar.md) | Serve the API reference with Scalar | Accepted |
 
 ## Rules for these documents

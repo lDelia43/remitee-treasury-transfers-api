@@ -1,6 +1,6 @@
 # ADR 0004: Reject `fx` between accounts of the same currency
 
-Status: Proposed
+Status: Accepted
 
 Date: 2026-12-22
 

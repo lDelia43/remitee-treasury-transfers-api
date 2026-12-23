@@ -1,6 +1,6 @@
 # ADR 0005: `operationId` makes a retry safe
 
-Status: Proposed
+Status: Accepted
 
 Date: 2026-12-22
 

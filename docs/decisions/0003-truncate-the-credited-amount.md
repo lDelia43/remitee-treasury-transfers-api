@@ -1,6 +1,6 @@
 # ADR 0003: Truncate the credited amount
 
-Status: Proposed
+Status: Accepted
 
 Date: 2026-12-22
 
