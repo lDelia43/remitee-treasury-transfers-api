@@ -5,14 +5,23 @@ namespace Treasury.Infrastructure.Persistence.Repositories;
 
 public class LedgerTransactionRepository : ILedgerTransactionRepository
 {
-    private readonly InMemoryStore _store;
+    private readonly InMemoryUnitOfWork _unitOfWork;
 
-    public LedgerTransactionRepository(InMemoryStore store)
+    public LedgerTransactionRepository(InMemoryUnitOfWork unitOfWork)
     {
-        _store = store;
+        _unitOfWork = unitOfWork;
     }
 
-    public Task<LedgerTransaction?> GetByOperationId(Guid operationId) => throw new NotImplementedException();
+    public Task<LedgerTransaction?> GetByOperationId(Guid operationId)
+    {
+        return Task.FromResult(_unitOfWork.State.Transactions.GetValueOrDefault(operationId));
+    }
 
-    public Task Add(LedgerTransaction transaction) => throw new NotImplementedException();
+    public Task Add(LedgerTransaction transaction)
+    {
+        var state = _unitOfWork.State;
+        // Add throws if the operationId is already there, as a unique index would.
+        _unitOfWork.State = state with { Transactions = state.Transactions.Add(transaction.OperationId, transaction) };
+        return Task.CompletedTask;
+    }
 }

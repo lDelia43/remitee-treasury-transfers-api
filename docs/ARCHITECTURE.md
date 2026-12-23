@@ -50,4 +50,5 @@ Balances and transactions live in memory, so a restart brings back the seed acco
 |---|---|---|
 | Domain | Each rule and its limits | Plain objects, without mocks |
 | Application | The steps of the handler and the validator | Repositories mocked with Moq |
+| Storage | The seed accounts, all or nothing, and simultaneous operations | The real services of `AddInfrastructure`, one scope per request |
 | Endpoint | The whole path: JSON, statuses, atomicity and simultaneous requests | The real API in memory, with `WebApplicationFactory` |
