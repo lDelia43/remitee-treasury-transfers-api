@@ -1,4 +1,5 @@
 using Treasury.Domain.ValueObjects;
+using static Treasury.Tests.Domain.DomainData;
 
 namespace Treasury.Tests.Domain.ValueObjects;
 
@@ -122,8 +123,4 @@ public class MoneyTests
         Assert.NotEqual(MoneyOf(100m, "USD"), MoneyOf(100.01m, "USD"));
         Assert.NotEqual(MoneyOf(100m, "USD"), MoneyOf(100m, "ARS"));
     }
-
-    private static Currency CurrencyOf(string code) => Currency.FromCode(code).Value;
-
-    private static Money MoneyOf(decimal amount, string currency) => Money.Create(amount, CurrencyOf(currency)).Value;
 }

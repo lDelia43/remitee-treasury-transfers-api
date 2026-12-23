@@ -6,6 +6,9 @@ namespace Treasury.Domain.Errors;
 public static class DomainErrors
 {
     // Validation: the request is wrong by itself.
+    public static readonly Error SAME_ACCOUNT = Error.Validation(
+        "SAME_ACCOUNT", "The source and the target must be different accounts.");
+
     public static readonly Error UNSUPPORTED_CURRENCY = Error.Validation(
         "UNSUPPORTED_CURRENCY", "The currency is not supported.");
 
@@ -16,8 +19,20 @@ public static class DomainErrors
         "INVALID_FX", "The fx must be greater than zero, and not too large to convert the amount.");
 
     // Failure: the request is fine, but a rule rejects it for these accounts.
+    public static readonly Error ACCOUNT_NOT_ACTIVE = Error.Failure(
+        "ACCOUNT_NOT_ACTIVE", "One of the accounts is not active.");
+
     public static readonly Error CURRENCY_MISMATCH = Error.Failure(
         "CURRENCY_MISMATCH", "The currency of the amount is not the currency of the account.");
+
+    public static readonly Error FX_REQUIRED = Error.Failure(
+        "FX_REQUIRED", "The fx is required when the accounts have different currencies.");
+
+    public static readonly Error FX_NOT_ALLOWED = Error.Failure(
+        "FX_NOT_ALLOWED", "The fx is not allowed when both accounts have the same currency.");
+
+    public static readonly Error CREDIT_TOO_SMALL = Error.Failure(
+        "CREDIT_TOO_SMALL", "The converted amount is less than the smallest unit of the target currency.");
 
     public static readonly Error INSUFFICIENT_FUNDS = Error.Failure(
         "INSUFFICIENT_FUNDS", "The source account does not have enough funds.");
