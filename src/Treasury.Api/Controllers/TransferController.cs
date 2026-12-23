@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Treasury.Api.Errors;
 using Treasury.Application.Transfers.Commands.CreateTransfer;
+using Treasury.Contracts.Common;
 using Treasury.Contracts.Transfers.CreateTransfer;
 
 namespace Treasury.Api.Controllers;
@@ -24,6 +25,12 @@ public class TransferController : ControllerBase
     [HttpPost]
     [EndpointSummary("Transfer funds between two internal accounts")]
     [ProducesResponseType<CreateTransferResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status415UnsupportedMediaType)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> CreateTransfer(
         [FromBody] CreateTransferRequest request,
         CancellationToken cancellationToken)

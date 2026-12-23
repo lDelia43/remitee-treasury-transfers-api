@@ -21,6 +21,7 @@ Every error uses `{ code, message }`, including malformed JSON and unexpected fa
 | 500 | Unexpected failure. The details go to the log and not to the client |
 
 - Each response carries one error: the first one found.
+- What ASP.NET Core rejects on its own, such as an unknown address, has the same body, and the name of the status as its `code`.
 - `Account` and `Money` return their errors as `ErrorOr` values instead of throwing. Running out of funds is an expected answer, not a failure of the program, and this way each rule brings its own code.
 
 ## Alternatives considered

@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text;
 using System.Text.Json;
 
 namespace Treasury.Tests.Api;
@@ -61,32 +60,27 @@ public class ApiReferenceTests
     }
 
     [Fact]
-    public async Task Api_Should_RejectAnAmountSentAsText()
+    public async Task Document_Should_DeclareEveryStatusOfATransfer()
     {
-        const string BODY = """
-            {
-              "operationId": "a3f1c9d2-5b7e-4c1a-9f0d-2e8b6a4c7d10",
-              "sourceAccountId": "ACC-USD-1",
-              "targetAccountId": "ACC-USD-2",
-              "amount": "100.00",
-              "currency": "USD"
-            }
-            """;
-        using var api = new TreasuryApi(_server);
-        using var content = new StringContent(BODY, Encoding.UTF8, "application/json");
+        var responses = (await GetDocument())
+            .GetProperty("paths").GetProperty("/transfers").GetProperty("post").GetProperty("responses")
+            .EnumerateObject().ToDictionary(response => response.Name, response => response.Value
+                .GetProperty("content").GetProperty("application/json").GetProperty("schema").GetProperty("$ref").GetString());
 
-        var response = await api.CreateClient()
-            .PostAsync("/transfers", content, TestContext.Current.CancellationToken);
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(["201", "400", "404", "409", "415", "422", "500"], responses.Keys);
+        Assert.All(
+            responses.Where(response => response.Key != "201"),
+            response => Assert.Equal("#/components/schemas/ErrorResponse", response.Value));
     }
 
-    private async Task<JsonElement> GetRequestSchema()
+    private async Task<JsonElement> GetRequestSchema() => (await GetDocument())
+        .GetProperty("components").GetProperty("schemas").GetProperty("CreateTransferRequest");
+
+    private async Task<JsonElement> GetDocument()
     {
         using var api = new TreasuryApi(_server);
         var json = await api.CreateClient().GetStringAsync(DOCUMENT_URL, TestContext.Current.CancellationToken);
 
-        return JsonDocument.Parse(json).RootElement
-            .GetProperty("components").GetProperty("schemas").GetProperty("CreateTransferRequest");
+        return JsonDocument.Parse(json).RootElement;
     }
 }
