@@ -23,6 +23,7 @@
 | Rule | Enforced by |
 |---|---|
 | An amount never has more decimals than its currency allows | `Money` |
+| An amount is never negative | `Money` |
 | Amounts in different currencies are never added, subtracted or compared | `Money` |
 | A conversion is `amount * fx`, left in the decimals of the target currency | `Money` |
 | Only an active account is debited or credited | `Account` |

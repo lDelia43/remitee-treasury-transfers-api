@@ -1,3 +1,5 @@
+using ErrorOr;
+using Treasury.Domain.Errors;
 using Treasury.Domain.Models;
 
 namespace Treasury.Domain.ValueObjects;
@@ -8,6 +10,8 @@ public sealed class Currency : ValueObject
     public static readonly Currency ARS = new("ARS", 2);
     public static readonly Currency CLP = new("CLP", 0);
 
+    private static readonly Currency[] SUPPORTED = [USD, ARS, CLP];
+
     public string Code { get; }
     public int Decimals { get; }
 
@@ -17,8 +21,15 @@ public sealed class Currency : ValueObject
         Decimals = decimals;
     }
 
-    // TODO: resolve a currency from its code.
-    public static Currency FromCode(string code) => throw new NotImplementedException();
+    public static ErrorOr<Currency> FromCode(string code)
+    {
+        var currency = SUPPORTED.FirstOrDefault(c => c.Code == code);
+        if (currency is null)
+        {
+            return DomainErrors.UNSUPPORTED_CURRENCY;
+        }
+        return currency;
+    }
 
     public override IEnumerable<object> GetEqualityComponents()
     {
