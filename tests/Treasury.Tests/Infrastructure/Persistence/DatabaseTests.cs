@@ -16,7 +16,7 @@ public abstract class DatabaseTests : IAsyncLifetime
     protected DatabaseTests(PostgresServer server)
     {
         var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection([new("ConnectionStrings:Default", server.CreateEmptyDatabase())])
+            .AddInMemoryCollection([new("ConnectionStrings:Default", server.NewConnectionString())])
             .Build();
         Services = new ServiceCollection().AddInfrastructure(configuration).BuildServiceProvider();
     }

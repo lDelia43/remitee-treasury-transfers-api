@@ -6,6 +6,8 @@ namespace Treasury.Api.Errors;
 
 public class GlobalExceptionHandler : IExceptionHandler
 {
+    private static readonly Error INTERNAL_ERROR = Error.Unexpected("INTERNAL_ERROR", "An unexpected error occurred.");
+
     private readonly ILogger<GlobalExceptionHandler> _logger;
 
     public GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger)
@@ -18,32 +20,25 @@ public class GlobalExceptionHandler : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
-        var (status, body) = exception switch
+        var error = INTERNAL_ERROR;
+        if (exception is DomainException domainException)
         {
-            DomainException domainException => AnswerTo(domainException.Errors[0]),
-            BadHttpRequestException => (StatusCodes.Status400BadRequest, ApiErrors.INVALID_REQUEST),
-            _ => (StatusCodes.Status500InternalServerError, ApiErrors.INTERNAL_ERROR)
-        };
-        if (status == StatusCodes.Status500InternalServerError)
+            error = domainException.Errors[0];
+        }
+        else
         {
             _logger.LogError(exception, "Unexpected failure");
         }
 
-        httpContext.Response.StatusCode = status;
-        await httpContext.Response.WriteAsJsonAsync(body, cancellationToken);
-        return true;
-    }
-
-    private static (int Status, ErrorResponse Body) AnswerTo(Error error)
-    {
-        var body = new ErrorResponse(error.Code, error.Description);
-        return error.Type switch
+        httpContext.Response.StatusCode = error.Type switch
         {
-            ErrorType.Validation => (StatusCodes.Status400BadRequest, body),
-            ErrorType.NotFound => (StatusCodes.Status404NotFound, body),
-            ErrorType.Conflict => (StatusCodes.Status409Conflict, body),
-            ErrorType.Failure => (StatusCodes.Status422UnprocessableEntity, body),
-            _ => (StatusCodes.Status500InternalServerError, ApiErrors.INTERNAL_ERROR)
+            ErrorType.Validation => StatusCodes.Status400BadRequest,
+            ErrorType.NotFound => StatusCodes.Status404NotFound,
+            ErrorType.Conflict => StatusCodes.Status409Conflict,
+            ErrorType.Failure => StatusCodes.Status422UnprocessableEntity,
+            _ => StatusCodes.Status500InternalServerError
         };
+        await httpContext.Response.WriteAsJsonAsync(new ErrorResponse(error.Code, error.Description), cancellationToken);
+        return true;
     }
 }

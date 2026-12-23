@@ -51,7 +51,7 @@ Sending the same request again returns this same response and moves nothing: see
 
 ### Errors
 
-Every error has the same body. `code` is stable and meant for programs. `message` is meant for people and may change.
+Every error below has the same body. `code` is stable and meant for programs. `message` is meant for people and may change.
 
 ```json
 {
@@ -76,14 +76,6 @@ Every error has the same body. `code` is stable and meant for programs. `message
 | 422 | `CREDIT_TOO_SMALL` | The converted amount is less than the smallest unit of the target currency |
 | 422 | `INSUFFICIENT_FUNDS` | The source account does not cover `amount` |
 | 500 | `INTERNAL_ERROR` | Unexpected failure |
-
-A request can also be rejected before it reaches the endpoint. The body is the same, and its `code` is the name of the status:
-
-| Status | `code` | When |
-|---|---|---|
-| 404 | `NOT_FOUND` | The address does not exist |
-| 405 | `METHOD_NOT_ALLOWED` | The address does not accept that method |
-| 415 | `UNSUPPORTED_MEDIA_TYPE` | The body is not sent as `application/json` |
 
 ### Order of the checks
 

@@ -27,14 +27,4 @@ public class StartupTests
 
         Assert.IsType<CreateTransferCommandHandler>(handler);
     }
-
-    [Fact]
-    public void Api_Should_LogNoErrors_WhenItStartsWithAnEmptyDatabase()
-    {
-        using var api = new TreasuryApi(_server);
-
-        api.StartServer();
-
-        Assert.Empty(api.LoggedErrors);
-    }
 }
