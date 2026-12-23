@@ -6,15 +6,13 @@ services:
     environment:
       POSTGRES_DB: treasury
       POSTGRES_USER: treasury
-      # Only for this local database, which other computers cannot reach.
       POSTGRES_PASSWORD: treasury
     ports:
-      # For the API outside Docker. Set DB_PORT to publish it on another port.
       - "127.0.0.1:${DB_PORT:-5433}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      # Through the network, because while it is being created it only answers locally.
+      # With --host, because without it the database answers before it is ready.
       test: ["CMD", "pg_isready", "--host=localhost", "--username=treasury", "--dbname=treasury"]
       interval: 2s
       timeout: 5s
@@ -26,12 +24,9 @@ services:
       db:
         condition: service_healthy
     environment:
-      # Development also serves the API reference, at /scalar.
       ASPNETCORE_ENVIRONMENT: Development
-      # Without its last option, the driver logs an error because the image has no Kerberos library.
       ConnectionStrings__Default: Host=db;Database=treasury;Username=treasury;Password=treasury;GSS Encryption Mode=Disable
     ports:
-      # Set API_PORT to publish it on another port.
       - "${API_PORT:-8080}:8080"
 
 volumes:

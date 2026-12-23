@@ -21,11 +21,6 @@ public class CreateTransferCommandHandler : IRequestHandler<CreateTransferComman
         _unitOfWork = unitOfWork;
     }
 
-    // TODO, all inside the unit of work:
-    //   1. Return the existing transaction when the operationId was already processed.
-    //   2. Load both accounts.
-    //   3. Convert the amount when the currencies differ.
-    //   4. Debit the source, credit the target and record the LedgerTransaction.
     public Task<ErrorOr<CreateTransferResult>> Handle(CreateTransferCommand request, CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 }

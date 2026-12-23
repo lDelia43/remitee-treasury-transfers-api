@@ -4,7 +4,6 @@ using Treasury.Domain.Models;
 
 namespace Treasury.Domain.ValueObjects;
 
-/// <summary>An amount with its currency. It is never negative and always fits the decimals of its currency.</summary>
 public sealed class Money : ValueObject
 {
     public decimal Amount { get; }
@@ -25,7 +24,6 @@ public sealed class Money : ValueObject
         return new Money(amount, currency);
     }
 
-    /// <summary>Converts to another currency. The fx is the price of one unit of this currency in the target one.</summary>
     public ErrorOr<Money> ConvertTo(Currency target, decimal fx)
     {
         if (fx <= 0)
@@ -70,7 +68,6 @@ public sealed class Money : ValueObject
         yield return Currency;
     }
 
-    // ToZero drops the extra decimals without rounding, as ADR 0003 decides.
     private static decimal Truncate(decimal amount, Currency currency) =>
         decimal.Round(amount, currency.Decimals, MidpointRounding.ToZero);
 }

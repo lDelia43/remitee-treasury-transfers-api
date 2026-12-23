@@ -26,7 +26,7 @@ Treasury.Domain         ──►  (no other project)
 3. `CreateTransferCommandHandler` coordinates the operation inside one unit of work. It looks up the `operationId`, locks both accounts, hands them to `TransferService` and records the transaction.
 4. `TransferService`, `Account` and `Money` apply the business rules.
 5. The unit of work commits every change at once, or rolls them all back.
-6. The handler returns the transaction or the error, as an `ErrorOr`, and the API turns it into a status and a body.
+6. The handler returns the transaction or the error, as an `ErrorOr`. `GlobalExceptionHandler` gives each error its status and its body.
 
 ## Where a rule goes
 

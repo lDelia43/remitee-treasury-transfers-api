@@ -51,7 +51,7 @@ Sending the same request again returns this same response and moves nothing: see
 
 ### Errors
 
-Every error has the same body. `code` is stable and meant for programs. `message` is meant for people and may change.
+Every error below has the same body. `code` is stable and meant for programs. `message` is meant for people and may change.
 
 ```json
 {

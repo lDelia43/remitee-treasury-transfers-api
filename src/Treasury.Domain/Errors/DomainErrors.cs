@@ -2,10 +2,8 @@ using ErrorOr;
 
 namespace Treasury.Domain.Errors;
 
-/// <summary>The errors of the domain. Their codes are part of the contract in docs/API.md.</summary>
 public static class DomainErrors
 {
-    // Validation: the request is wrong by itself.
     public static readonly Error SAME_ACCOUNT = Error.Validation(
         "SAME_ACCOUNT", "The source and the target must be different accounts.");
 
@@ -18,7 +16,6 @@ public static class DomainErrors
     public static readonly Error INVALID_FX = Error.Validation(
         "INVALID_FX", "The fx must be greater than zero, and not too large to convert the amount.");
 
-    // Failure: the request is fine, but a rule rejects it for these accounts.
     public static readonly Error ACCOUNT_NOT_ACTIVE = Error.Failure(
         "ACCOUNT_NOT_ACTIVE", "One of the accounts is not active.");
 

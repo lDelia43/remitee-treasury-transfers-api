@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Treasury.Tests.Api;
 
-/// <summary>The real API, over a new database.</summary>
 internal sealed class TreasuryApi : WebApplicationFactory<Program>
 {
     private readonly string _connectionString;

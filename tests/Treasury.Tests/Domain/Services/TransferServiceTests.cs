@@ -14,17 +14,14 @@ public class TransferServiceTests
     private static readonly Guid OPERATION_ID = Guid.Parse("a3f1c9d2-5b7e-4c1a-9f0d-2e8b6a4c7d10");
     private static readonly DateTime CREATED_AT = new(2026, 5, 28, 13, 0, 0, DateTimeKind.Utc);
 
-    // Amount in USD, target currency, fx and what is credited.
     public static TheoryData<decimal, string, decimal?, decimal> Transfers => new()
     {
         { 100.00m, "USD", null, 100.00m },
         { 100.00m, "ARS", 1000m, 100000.00m },
-        { 10.55m, "CLP", 950.5m, 10027m },  // 10027.775
+        { 10.55m, "CLP", 950.5m, 10027m },
     };
 
-    // Status of the source and the target, amount, its currency, target currency, fx and the error.
-    // The source has 0.00 USD, and every case also breaks the rules that come after its own.
-    // That way each one also proves that its rule is checked before the others.
+    // Each case also breaks the rules that come after its own, which proves the order of the checks.
     public static TheoryData<AccountStatus, AccountStatus, decimal, string, string, decimal?, string> Rejections => new()
     {
         { AccountStatus.Frozen, AccountStatus.Active, 10m, "ARS", "CLP", null, "ACCOUNT_NOT_ACTIVE" },
@@ -95,7 +92,6 @@ public class TransferServiceTests
     [Fact]
     public void Execute_Should_ReturnSameAccount_WhenTheSourceIsAlsoTheTarget()
     {
-        // Two objects for one account, as two reads of the store give. Saving both would create money.
         var source = new Account(SOURCE_ID, MoneyOf(100.00m, "USD"), AccountStatus.Active);
         var target = new Account(SOURCE_ID, MoneyOf(100.00m, "USD"), AccountStatus.Active);
 

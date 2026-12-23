@@ -29,8 +29,7 @@ public class AccountRepositoryTests : DatabaseTests
     [Fact]
     public async Task GetForTransfer_Should_LockTheLowestIdFirst()
     {
-        // In a database in use, PostgreSQL reads a small table in the order in which its rows last changed.
-        // This leaves ACC-ARS-1 after ACC-USD-2.
+        // Leaves ACC-ARS-1 after ACC-USD-2 in the table. Without an order, it would be the last to be locked.
         await NewRequest().Context.Database.ExecuteSqlAsync(
             $"""
             UPDATE "Accounts" SET "Status" = "Status" WHERE "Id" = 'ACC-ARS-1';
@@ -50,7 +49,6 @@ public class AccountRepositoryTests : DatabaseTests
         await holderTransaction.RollbackAsync(TestToken);
         await both;
 
-        // While it waited for the first account, it had not locked the second.
         Assert.Contains("ACC-USD-2", free);
     }
 }

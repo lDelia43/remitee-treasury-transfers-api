@@ -17,8 +17,7 @@ public class AccountRepository : IAccountRepository
     {
         string[] ids = [sourceId, targetId];
 
-        // FOR UPDATE locks the accounts, and the order by id is what keeps two crossed transfers
-        // from waiting for each other.
+        // Always in the same order, so that two crossed transfers cannot wait for each other.
         var accounts = await _context.Accounts
             .FromSql($"""SELECT * FROM "Accounts" WHERE "Id" = ANY ({ids}) ORDER BY "Id" FOR UPDATE""")
             .ToDictionaryAsync(account => account.Id);

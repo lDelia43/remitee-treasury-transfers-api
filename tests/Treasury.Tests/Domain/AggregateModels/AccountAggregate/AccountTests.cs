@@ -6,7 +6,6 @@ namespace Treasury.Tests.Domain.AggregateModels.AccountAggregate;
 
 public class AccountTests
 {
-    // What is debited from 100.00 USD, and what is left.
     public static TheoryData<decimal, decimal> Debits => new()
     {
         { 30.25m, 69.75m },

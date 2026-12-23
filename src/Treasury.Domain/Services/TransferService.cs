@@ -6,10 +6,8 @@ using Treasury.Domain.ValueObjects;
 
 namespace Treasury.Domain.Services;
 
-/// <summary>Moves funds between two accounts. It holds the rules that neither of them can check alone.</summary>
 public static class TransferService
 {
-    // The order of the checks is part of the contract, in docs/API.md.
     public static ErrorOr<LedgerTransaction> Execute(
         Guid operationId,
         Account source,
