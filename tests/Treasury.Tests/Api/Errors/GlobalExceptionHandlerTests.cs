@@ -16,8 +16,8 @@ public class GlobalExceptionHandlerTests
     public static TheoryData<Error, int> Rejections => new()
     {
         { DomainErrors.SAME_ACCOUNT, 400 },
-        { Error.NotFound("ACCOUNT_NOT_FOUND"), 404 },
-        { Error.Conflict("OPERATION_ID_REUSED"), 409 },
+        { DomainErrors.ACCOUNT_NOT_FOUND, 404 },
+        { DomainErrors.OPERATION_ID_REUSED, 409 },
         { DomainErrors.INSUFFICIENT_FUNDS, 422 },
     };
 
